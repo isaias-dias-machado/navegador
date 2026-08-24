@@ -20,6 +20,17 @@ if System.get_env("PHX_SERVER") do
   config :navegador, NavegadorWeb.Endpoint, server: true
 end
 
+mbway_runtime_config =
+  [
+    mbway_key: System.get_env("IFTHENPAY_MBWAY_KEY"),
+    anti_phishing_key: System.get_env("IFTHENPAY_ANTI_PHISHING_KEY")
+  ]
+  |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
+
+if mbway_runtime_config != [] do
+  config :navegador, Navegador.MBWay, mbway_runtime_config
+end
+
 if config_env() == :prod do
   database_path =
     System.get_env("DATABASE_PATH") ||

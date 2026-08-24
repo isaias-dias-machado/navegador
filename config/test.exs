@@ -21,6 +21,11 @@ config :navegador, NavegadorWeb.Endpoint,
 # In test we don't send emails
 config :navegador, Navegador.Mailer, adapter: Swoosh.Adapters.Test
 
+config :navegador, Navegador.MBWay,
+  mbway_key: "test-mbway-key",
+  anti_phishing_key: "test-anti-phishing-key",
+  request_options: [plug: {Req.Test, Navegador.MBWay}]
+
 # Disable swoosh api client as it is only required for production adapters
 config :swoosh, :api_client, false
 
