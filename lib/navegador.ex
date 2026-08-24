@@ -6,79 +6,63 @@ defmodule Navegador do
 
   I can't guarantee atomicity between the gatway and my backend. If you check
   the ifthenpay API you can see that there is no way to reconcile pending requests.
-  OrderId is the only payment identification I care about since I may not get
-  RequestId in the case where the reply to the POST request may be lost.
+  OrderId is the only payment identification I care about since I may not get RequestId
+  in the case where the reply to the POST request may be lost. OrderIds are permanent,
+  unique within the merchant account and never reused. Amount, currency, merchant account
+  and payment method must also match before a payment is accepted as belonging to an order.
+  RequestId is optional metadata.
 
-  This module works against the following API:
+  Each call to `create_donation/3` is an independent attempt with a new OrderId. Ambiguous
+  requests are never automatically retried. The user is responsible for retries and each
+  request they confirm in the MBWay app is a separate donation.
 
-  curl https://api.ifthenpay.com/spg/payment/mbway \
-    --request POST \
-    --header 'Content-Type: application/json' \
-    --data '{
-    "mbWayKey": "MBWAY_KEY",
-    "orderId": "1887",
-    "amount": "10.99",
-    "mobileNumber": "351#912345678",
-    "description": "Donation O Navegador"
-  }'
+  The request states describe what this application knows:
 
-  Below the response codes you can get when checking payment status:
-  values
+  * `unknown` - the request is persisted locally but the gateway outcome is unknown.
+  * `pending` - the payment initialization request was acknowledged by the gateway.
+  * `unsuccessful` - the gateway reported a failure in the gateway.
+    The specific reason is stored separately.
+  * `declined` - the gateway declined the request.
+  * `paid` - a completed payment was positively verified.
 
-  000 - Request initialized successfully (pending acceptance).
-  100 - The initialization request could not be completed. You can try again.
-  122 - Transaction declined to the user.
-  999 - Error on initializing the request. You can try again.
+  Payment state precedence:
 
-  List of payments:
+  * `unknown` can transition to `pending`, `unsuccessful`, `declined` or `paid`.
+  * `pending` can transition to `paid`.
+  * `unsuccessful` and `declined` can transition to `paid` if completed payment evidence is
+  later received via callback or reconciliation, but it should never happen in
+  prectice and must be logged as with warning level.
+  * `paid` never transitions to another state. Arrival order must never override these rules.
+  * A timeout, an unrecognized reply or absence from the completed payments list causes no
+    state transition.
 
-  https://www.ifthenpay.com/docs/en/api/list-of-payments-rest/#tag/list-of-payments
+  The status of a pending request can only be queried with a RequestId. If the POST reply is
+  lost, the request cannot be reconciled as pending, rejected or expired using its OrderId.
+  It can still be reconciled as paid through a callback or the completed payments list.
 
-  curl https://api.ifthenpay.com/v2/payments/read \
-  --request POST \
-  --header 'Content-Type: application/json' \
-  --data '{
-  "boKey": "BACKOFFICE_KEY",
-  "entity": null,
-  "subEntity": null,
-  "reference": null,
-  "orderId": null,
-  "amount": null,
-  "requestId": null,
-  "dateStart": "21-10-2024 00:00:00",
-  "dateEnd": "21-10-2024 00:00:00",
-  "procDateStart": 20241021,
-  "procDateEnd": 20241021
-  }'
+  MB WAY API:
+  https://ifthenpay.com/docs/en/api/mbway/
 
-  Example response:
-  ```json
-  {
-  "message": "OK",
-  "status": 200,
-  "payments": [
-    {
-      "amount": 22750,
-      "entity": "MB",
-      "fee": 0.86,
-      "netAmount": 22749.14,
-      "orderId": "000017273",
-      "paymentDate": "21-10-2024 15:41:00",
-      "procDate": "20241021",
-      "reference": "007875810",
-      "requestId": "wIh3HzFByfmj75Adl98x",
-      "subEntity": "XXX-000000",
-      "terminal": "5-0000000000-CAIXA GERAL DE "
-    }
-  ]}
-  ```
+  List of payments API:
+  https://www.ifthenpay.com/docs/en/api/list-of-payments-rest/
   """
 
+  @type request_state() :: :unknown | :pending | :unsuccessful | :paid | :declined
   @type validation_result() :: {:error, :bad_phone_number} | {:error, :bad_amount}
+  @type request_payload() :: map()
+  @type initialization_result() ::
+          :unknown
+          | {:pending, String.t()}
+          | {:declined, String.t()}
+          | {:unsuccessful, String.t()}
 
+  @typedoc """
+  Controller matches agains this type
+  """
   @type create_donation_result() ::
           :ok
           | {:error, :declined}
+          | {:error, :unsuccessful}
           | {:error, :rate_limit_hit}
           | validation_result()
 
@@ -89,17 +73,16 @@ defmodule Navegador do
     We need 4 user facing messages:
     * bad phone number
     * bad amount
-    * redirect into success page "Payments are made after confirmation in the app. Check the
+    * {:error, :unsuccessful} -> redirect into retry page
+    * {:error, :declined} -> redirect into payment denied, check your data page
+    * :ok -> redirect into success page "Payments are made after confirmation in the app. Check the
     MBWay app. Feel free to retry if it hasn't arrived, you will be
     charged after confirmation in the app, only confirm once if you intend to donate once."
-    * payment declined.
+
+    `:ok` means that the caller should show the MBWay guidance page. It does not mean that
+    the gateway accepted the request or that a payment was completed.
   """
-  @spec(
-    create_donation_result(phone_number, amount, ip) :: create_donation_result()
-    when phone_number :: integer,
-    amount :: integer,
-    ip :: tuple()
-  )
+  @spec create_donation(integer(), integer(), tuple()) :: create_donation_result()
   def create_donation(phone_number, amount, ip) do
     with :ok <- validate_phone_number(phone_number),
          :ok <- validate_amount(amount),
@@ -108,25 +91,33 @@ defmodule Navegador do
       phone_number = normalize_phone(phone_number)
 
       # attributes order_id atomically so no repeated order_ids, database failure should raise error.
-      request_payload = create_and_persist_initialized_request(phone_number, amount)
+      # The request is persisted as unknown before any network request is made.
+      request_payload = create_and_persist_unknown_request(phone_number, amount)
 
+      # This function normalizes MB WAY initialization responses. The meaning of a status
+      # returned by the separate payment status endpoint is not used here.
+      # reason is the status code of the request: "000" | "100" | "122" | "999"
       case send_to_ifthenpay(request_payload) do
-        :timeout ->
+        :unknown ->
           :ok
 
-        :declined ->
-          update_persisted_request_state_declined()
+        {:pending, reason} ->
+          transition_persisted_request(request_payload, :pending, reason)
+          :ok
+
+        {:declined, reason} ->
+          transition_persisted_request(request_payload, :declined, reason)
           {:error, :declined}
 
-        reply ->
-          update_persisted_request(reply)
-          :ok
+        {:unsuccessful, reason} ->
+          transition_persisted_request(request_payload, :unsuccessful, reason)
+          {:error, :unsuccessful}
       end
     end
   end
 
   @doc """
-  * Requests can be in `initialized` state which means that they could either have been
+  * Requests can be in `unknown` state which means that they could either have been
   dropped or processed.
 
   * Callbacks can get dropped by the network so requests in `pending` state
@@ -134,10 +125,20 @@ defmodule Navegador do
 
   This function can only transition requests into `paid` state.
 
-  Genserver calls every hour.
+  Completed payments must match an existing request's merchant account, payment method,
+  OrderId and amount. Unknown or mismatched records cause no financial state transition.
+  Absence from the list also causes no state transition.
 
-  Must be idempotent
+  Genserver calls every 6 hours. (Because ifthenpay does 8 five minute retries,
+  and 5 hourly retries after the first 8: total 5h40min)
+
+  Reconciliation also runs after startup and covers periods when the application was down;
+  it does not only inspect payments since the latest timer tick. Repeated and overlapping
+  completed payment results must be harmless.
+
+  Is idempotent.
   """
+  @spec reconcile() :: :ok
   def reconcile() do
     source_of_truth_list = get_ifthenpay_list_of_payments()
     reconcile_database(source_of_truth_list)
@@ -147,12 +148,51 @@ defmodule Navegador do
   Returns the sum of all requests with status `paid` summed with a
   `donated_external` ammount that is updated manually
   """
+  @spec get_total_amount_donated() :: non_neg_integer()
   def get_total_amount_donated() do
+    not_implemented!()
   end
 
   @doc """
   Updates the `donated_external` database field
   """
+  @spec update_donated_external() :: :ok
   def update_donated_external() do
+    not_implemented!()
   end
+
+  @spec validate_phone_number(integer()) :: :ok | {:error, :bad_phone_number}
+  defp validate_phone_number(_phone_number), do: not_implemented!()
+
+  @spec validate_amount(integer()) :: :ok | {:error, :bad_amount}
+  defp validate_amount(_amount), do: not_implemented!()
+
+  @spec validate_rate_limit(tuple()) :: :ok | {:error, :rate_limit_hit}
+  defp validate_rate_limit(_ip), do: not_implemented!()
+
+  @spec normalize_phone(integer()) :: String.t()
+  defp normalize_phone(_phone_number), do: not_implemented!()
+
+  @spec create_and_persist_unknown_request(String.t(), integer()) :: request_payload()
+  defp create_and_persist_unknown_request(_phone_number, _amount), do: not_implemented!()
+
+  @spec send_to_ifthenpay(request_payload()) :: initialization_result()
+  defp send_to_ifthenpay(_request_payload), do: not_implemented!()
+
+  @spec transition_persisted_request(
+          request_payload(),
+          request_state(),
+          String.t()
+        ) :: :ok
+  defp transition_persisted_request(_request_payload, _state, _reason),
+    do: not_implemented!()
+
+  @spec get_ifthenpay_list_of_payments() :: [map()]
+  defp get_ifthenpay_list_of_payments(), do: not_implemented!()
+
+  @spec reconcile_database([map()]) :: :ok
+  defp reconcile_database(_payments), do: not_implemented!()
+
+  @spec not_implemented!() :: term()
+  defp not_implemented!(), do: Application.fetch_env!(:navegador, :not_implemented)
 end
