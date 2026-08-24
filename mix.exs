@@ -20,7 +20,7 @@ defmodule Navegador.MixProject do
   def application do
     [
       mod: {Navegador.Application, []},
-      extra_applications: [:logger, :runtime_tools]
+      extra_applications: [:logger, :runtime_tools, :crypto]
     ]
   end
 
@@ -51,7 +51,8 @@ defmodule Navegador.MixProject do
       {:gettext, "~> 0.26"},
       {:jason, "~> 1.2"},
       {:dns_cluster, "~> 0.2.0"},
-      {:bandit, "~> 1.5"}
+      {:bandit, "~> 1.5"},
+      {:stream_data, "~> 1.4", only: :test}
     ]
   end
 
