@@ -109,6 +109,10 @@ address {
   font-style: normal;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 /* --------------------------------------------------------------------------
    Shared layout and interface blocks
    -------------------------------------------------------------------------- */
@@ -844,6 +848,8 @@ input:focus-visible {
 
 .reward-card {
   position: relative;
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 30px;
   border: 1px solid var(--color-border);
@@ -857,6 +863,8 @@ input:focus-visible {
 }
 
 .reward-card__body {
+  display: flex;
+  flex-direction: column;
   height: 100%;
   padding: 30px;
 }
@@ -907,6 +915,247 @@ input:focus-visible {
   font-size: 14px;
   line-height: 1.55;
   list-style: none;
+}
+
+.reward-card__action {
+  margin-top: auto;
+  padding-inline: 18px;
+}
+
+/* --------------------------------------------------------------------------
+   MB WAY donation dialog
+   -------------------------------------------------------------------------- */
+
+.donation-dialog {
+  width: min(560px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--color-text);
+  box-shadow: 0 30px 90px rgba(53, 51, 50, 0.3);
+}
+
+.donation-dialog::backdrop {
+  background: rgba(53, 51, 50, 0.68);
+  backdrop-filter: blur(5px);
+}
+
+.donation-dialog__card {
+  position: relative;
+  padding: 44px;
+  background: var(--color-surface);
+}
+
+.donation-dialog__close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-surface-alt);
+  color: var(--color-text);
+  cursor: pointer;
+  font-size: 27px;
+  line-height: 1;
+}
+
+.donation-dialog__close:hover {
+  background: var(--color-primary-soft);
+}
+
+.donation-dialog__title {
+  margin: 0 42px 14px 0;
+  font-size: 34px;
+  font-weight: 600;
+}
+
+.donation-dialog__intro {
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.donation-form {
+  display: grid;
+  gap: 20px;
+  margin-top: 30px;
+}
+
+.donation-field {
+  display: grid;
+  gap: 8px;
+}
+
+.donation-field__label {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.donation-field__label span {
+  color: var(--color-text-muted);
+  font-weight: 500;
+}
+
+.donation-field__control {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: 12px;
+  padding-inline: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-white);
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.donation-field__control:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(185, 87, 76, 0.14);
+}
+
+.donation-field__control > span {
+  flex: 0 0 auto;
+  color: var(--color-text-muted);
+  font-weight: 700;
+}
+
+.donation-field__control input {
+  width: 100%;
+  min-width: 0;
+  padding: 13px 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  outline: 0;
+}
+
+.donation-field__control input::placeholder {
+  color: #9a918b;
+}
+
+.donation-field__control--amount input {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.donation-field__control--phone > span {
+  padding-right: 12px;
+  border-right: 1px solid var(--color-border);
+}
+
+.donation-form__submit:disabled {
+  cursor: wait;
+  opacity: 0.64;
+  transform: none;
+}
+
+.donation-form__error {
+  padding: 11px 13px;
+  border-left: 3px solid var(--color-primary);
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.donation-form__note {
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.donation-status {
+  padding-block: 26px 18px;
+  text-align: center;
+}
+
+.donation-status .donation-dialog__title {
+  margin-right: 0;
+}
+
+.donation-status__pulse,
+.donation-status__result-icon {
+  display: grid;
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 26px;
+  place-items: center;
+  border-radius: 50%;
+}
+
+.donation-status__pulse {
+  position: relative;
+  background: var(--color-primary);
+}
+
+.donation-status__pulse::before,
+.donation-status__pulse::after {
+  position: absolute;
+  border: 2px solid var(--color-primary);
+  border-radius: inherit;
+  content: "";
+  inset: -1px;
+  animation: donation-pulse 1.8s ease-out infinite;
+}
+
+.donation-status__pulse::after {
+  animation-delay: 0.6s;
+}
+
+.donation-status__reference {
+  margin-top: 26px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.donation-status__reference strong {
+  color: var(--color-text);
+  letter-spacing: 0.05em;
+}
+
+.donation-status__checking {
+  margin-top: 10px;
+  color: var(--color-primary);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.donation-status__result-icon {
+  background: var(--color-primary-soft);
+  color: var(--color-primary-dark);
+  font-size: 34px;
+  font-weight: 700;
+}
+
+.donation-status__result-icon[data-kind="paid"] {
+  background: #dce9dc;
+  color: #35643c;
+}
+
+.donation-status [data-donation-finish] {
+  margin-top: 30px;
+}
+
+@keyframes donation-pulse {
+  0% {
+    opacity: 0.55;
+    transform: scale(0.94);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(1.55);
+  }
 }
 
 .reward-card__benefits li {
@@ -1367,6 +1616,19 @@ input:focus-visible {
     gap: 18px;
   }
 
+  .donation-dialog {
+    width: min(100% - 18px, 560px);
+    max-height: calc(100dvh - 18px);
+  }
+
+  .donation-dialog__card {
+    padding: 38px 24px 30px;
+  }
+
+  .donation-dialog__title {
+    font-size: 29px;
+  }
+
   .site-footer__content {
     grid-template-columns: repeat(2, 1fr);
     gap: 42px 25px;
@@ -1387,6 +1649,8 @@ input:focus-visible {
   *,
   *::before,
   *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
   }

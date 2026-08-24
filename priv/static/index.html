@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="pt-PT">
 
 <head>
   <meta charset="UTF-8" />
@@ -54,7 +54,7 @@
               </div>
             </dl>
 
-            <a class="button button--primary button--large button--full" href="#rewards">
+            <a class="button button--primary button--large button--full" href="#rewards" data-donate>
               Doar com MBWay
             </a>
 
@@ -286,6 +286,10 @@
               <ul class="reward-card__benefits">
                 <li>Nome escrito à mão no “Mural dos Fundadores/Apoiantes” na parede da associação.</li>
               </ul>
+              <button class="button button--outline button--full reward-card__action" type="button" data-donate
+                data-donate-amount="10">
+                Apoiar com 10 €
+              </button>
             </article>
 
             <article class="reward-card">
@@ -299,6 +303,10 @@
                 <li>Todos os anteriores.</li>
                 <li>10% de desconto na primeira mensalidade de qualquer modalidade.</li>
               </ul>
+              <button class="button button--outline button--full reward-card__action" type="button" data-donate
+                data-donate-amount="20">
+                Apoiar com 20 €
+              </button>
             </article>
 
             <article class="reward-card">
@@ -311,6 +319,10 @@
                 <li>Todos os anteriores.</li>
                 <li>Um almoço ou jantar na associação com o Brocolá.</li>
               </ul>
+              <button class="button button--outline button--full reward-card__action" type="button" data-donate
+                data-donate-amount="30">
+                Apoiar com 30 €
+              </button>
             </article>
 
             <article class="reward-card reward-card--featured">
@@ -328,6 +340,10 @@
                     vegan e em todos os workshops durante 12 meses.
                   </li>
                 </ul>
+                <button class="button button--primary button--full reward-card__action" type="button" data-donate
+                  data-donate-amount="50">
+                  Apoiar com 50 €
+                </button>
               </div>
             </article>
 
@@ -341,6 +357,10 @@
                 <li>Todos os anteriores.</li>
                 <li>Convite duplo para a festa privada de inauguração e agradecimento.</li>
               </ul>
+              <button class="button button--outline button--full reward-card__action" type="button" data-donate
+                data-donate-amount="100">
+                Apoiar com 100 €
+              </button>
             </article>
           </section>
 
@@ -548,7 +568,82 @@
     </div> -->
   <!-- </footer> -->
 
-  <p class="toast" role="status" aria-live="polite" hidden>Project link copied</p>
+  <dialog class="donation-dialog" data-donation-dialog aria-labelledby="donation-title">
+    <div class="donation-dialog__card">
+      <button class="donation-dialog__close" type="button" data-donation-close aria-label="Fechar">
+        <span aria-hidden="true">×</span>
+      </button>
+
+      <section class="donation-step" data-donation-step="form">
+        <p class="eyebrow">Donativo seguro</p>
+        <h2 class="donation-dialog__title" id="donation-title">Apoiar com MB WAY</h2>
+        <p class="donation-dialog__intro">
+          Indica o valor e o número associado ao MB WAY. Receberás de seguida um pedido para aprovar na aplicação.
+        </p>
+
+        <form class="donation-form" data-donation-form novalidate>
+          <label class="donation-field">
+            <span class="donation-field__label">Valor do donativo</span>
+            <span class="donation-field__control donation-field__control--amount">
+              <span aria-hidden="true">€</span>
+              <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="10,00"
+                required />
+            </span>
+          </label>
+
+          <label class="donation-field">
+            <span class="donation-field__label">Número MB WAY</span>
+            <span class="donation-field__control donation-field__control--phone">
+              <span aria-hidden="true">+351</span>
+              <input name="mobileNumber" type="tel" inputmode="numeric" autocomplete="tel-national"
+                placeholder="912 345 678" required />
+            </span>
+          </label>
+
+          <label class="donation-field">
+            <span class="donation-field__label">Email <span>(opcional)</span></span>
+            <span class="donation-field__control">
+              <input name="email" type="email" inputmode="email" autocomplete="email"
+                placeholder="nome@exemplo.pt" />
+            </span>
+          </label>
+
+          <p class="donation-form__error" data-donation-error role="alert" hidden></p>
+
+          <button class="button button--primary button--large button--full donation-form__submit" type="submit">
+            Enviar pedido MB WAY
+          </button>
+          <p class="donation-form__note">
+            O pagamento só fica concluído depois de o aprovares na aplicação MB WAY.
+          </p>
+        </form>
+      </section>
+
+      <section class="donation-step donation-status" data-donation-step="waiting" aria-live="polite" hidden>
+        <span class="donation-status__pulse" aria-hidden="true"></span>
+        <p class="eyebrow">Pedido enviado</p>
+        <h2 class="donation-dialog__title">Aprova no MB WAY</h2>
+        <p class="donation-dialog__intro">
+          Enviámos um pedido de <strong data-donation-amount></strong> para o teu telemóvel. Aprova-o nos próximos
+          minutos.
+        </p>
+        <p class="donation-status__reference">Referência: <strong data-donation-order></strong></p>
+        <p class="donation-status__checking">A confirmar o pagamento<span aria-hidden="true">…</span></p>
+      </section>
+
+      <section class="donation-step donation-status" data-donation-step="result" aria-live="polite" hidden>
+        <span class="donation-status__result-icon" data-donation-result-icon aria-hidden="true"></span>
+        <p class="eyebrow" data-donation-result-label></p>
+        <h2 class="donation-dialog__title" data-donation-result-title></h2>
+        <p class="donation-dialog__intro" data-donation-result-message></p>
+        <button class="button button--primary button--large button--full" type="button" data-donation-finish>
+          Fechar
+        </button>
+      </section>
+    </div>
+  </dialog>
+
+  <p class="toast" role="status" aria-live="polite" hidden>Ligação do projeto copiada</p>
 
   <script src="script.js"></script>
 </body>
