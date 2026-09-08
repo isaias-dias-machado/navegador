@@ -9,7 +9,16 @@ import Config
 
 config :navegador,
   ecto_repos: [Navegador.Repo],
-  generators: [timestamp_type: :utc_datetime]
+  generators: [timestamp_type: :utc_datetime],
+  campaign_target_cents: 2_500_000
+
+config :navegador, Navegador.RateLimiter,
+  limit: 5,
+  window_ms: :timer.minutes(10)
+
+config :navegador, Navegador.Reconciliation,
+  enabled: false,
+  interval: :timer.hours(6)
 
 # Configures the endpoint
 config :navegador, NavegadorWeb.Endpoint,
@@ -38,6 +47,7 @@ config :logger, :default_formatter,
 
 # Use Jason for JSON parsing in Phoenix
 config :phoenix, :json_library, Jason
+config :phoenix, :filter_parameters, ["key", "mobileNumber"]
 
 # Import environment specific config. This must remain at the bottom
 # of this file so it overrides the configuration defined above.

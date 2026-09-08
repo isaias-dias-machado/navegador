@@ -20,18 +20,41 @@ if System.get_env("PHX_SERVER") do
   config :navegador, NavegadorWeb.Endpoint, server: true
 end
 
-mbway_runtime_config =
-  [
-    mbway_key: System.get_env("IFTHENPAY_MBWAY_KEY"),
-    anti_phishing_key: System.get_env("IFTHENPAY_ANTI_PHISHING_KEY")
-  ]
-  |> Enum.reject(fn {_key, value} -> is_nil(value) or value == "" end)
+if campaign_target_cents = System.get_env("CAMPAIGN_TARGET_CENTS") do
+  config :navegador, campaign_target_cents: campaign_target_cents
+end
 
-if mbway_runtime_config != [] do
-  config :navegador, Navegador.MBWay, mbway_runtime_config
+campaign_end_date =
+  case {System.get_env("CAMPAIGN_END_DATE"), config_env()} do
+    {nil, :prod} -> nil
+    {nil, _environment} -> Date.utc_today() |> Date.add(18) |> Date.to_iso8601()
+    {end_date, _environment} -> end_date
+  end
+
+config :navegador, campaign_end_date: campaign_end_date
+
+mbway_environment = [
+  mbway_key: System.get_env("IFTHENPAY_MBWAY_KEY"),
+  anti_phishing_key: System.get_env("IFTHENPAY_ANTI_PHISHING_KEY"),
+  backoffice_key: System.get_env("IFTHENPAY_BACKOFFICE_KEY")
+]
+
+mbway_configured? =
+  Enum.all?(mbway_environment, fn {_key, value} -> is_binary(value) and value != "" end)
+
+if mbway_configured? do
+  config :navegador, Navegador.MBWay, mbway_environment
+  config :navegador, Navegador.Reconciliation, enabled: true
 end
 
 if config_env() == :prod do
+  unless mbway_configured? do
+    raise """
+    IFTHENPAY_MBWAY_KEY, IFTHENPAY_ANTI_PHISHING_KEY, and
+    IFTHENPAY_BACKOFFICE_KEY must all be set in production.
+    """
+  end
+
   database_path =
     System.get_env("DATABASE_PATH") ||
       Path.expand("../data/navegador_prod.db", __DIR__)

@@ -189,22 +189,7 @@ defmodule Navegador.ProtocolFaultModel do
 
   def apply_event(model, :reconciliation_transaction_committed) do
     orders =
-      Enum.reduce(model.reconciliation_snapshot, model.orders, fn identity, orders ->
-        case Map.fetch(orders, identity.order_id) do
-          {:ok, order} ->
-            updated_order =
-              if valid_completed_evidence?(order, identity, true) do
-                apply_transition(order, {:completed, :reconciliation})
-              else
-                order
-              end
-
-            Map.put(orders, identity.order_id, updated_order)
-
-          :error ->
-            orders
-        end
-      end)
+      Enum.reduce(model.reconciliation_snapshot, model.orders, &reconcile_identity/2)
 
     %{model | orders: orders, reconciliation_snapshot: nil}
   end
@@ -346,6 +331,29 @@ defmodule Navegador.ProtocolFaultModel do
   @spec valid_completed_evidence?(Order.t(), identity(), boolean()) :: boolean()
   defp valid_completed_evidence?(order, identity, authentic?) do
     authentic? and order.gateway_paid? and order.identity == identity
+  end
+
+  @spec reconcile_identity(identity(), %{required(order_id()) => Order.t()}) :: %{
+          required(order_id()) => Order.t()
+        }
+  defp reconcile_identity(identity, orders) do
+    case Map.fetch(orders, identity.order_id) do
+      {:ok, order} ->
+        updated_order = reconcile_order(order, identity)
+        Map.put(orders, identity.order_id, updated_order)
+
+      :error ->
+        orders
+    end
+  end
+
+  @spec reconcile_order(Order.t(), identity()) :: Order.t()
+  defp reconcile_order(order, identity) do
+    if valid_completed_evidence?(order, identity, true) do
+      apply_transition(order, {:completed, :reconciliation})
+    else
+      order
+    end
   end
 
   @spec update_order(t(), order_id(), (Order.t() -> Order.t())) :: t()

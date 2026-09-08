@@ -5,13 +5,66 @@ const donationDialog = document.querySelector("[data-donation-dialog]");
 const donationForm = document.querySelector("[data-donation-form]");
 const donationError = document.querySelector("[data-donation-error]");
 const donationSubmit = donationForm?.querySelector("[type='submit']");
-const currencyFormatter = new Intl.NumberFormat("pt-PT", {
+const campaignElements = {
+  donated: document.querySelector("[data-campaign-donated]"),
+  target: document.querySelector("[data-campaign-target]"),
+  percentage: document.querySelector("[data-campaign-percentage]"),
+  supporters: document.querySelector("[data-campaign-supporters]"),
+  days: document.querySelector("[data-campaign-days]"),
+  progress: document.querySelector("[data-campaign-progress]"),
+};
+const euroFormatter = new Intl.NumberFormat("pt-PT", {
   style: "currency",
   currency: "EUR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
+const integerFormatter = new Intl.NumberFormat("pt-PT");
 
-let pollToken = 0;
-let pollDeadline = 0;
+const validCampaignOverview = (overview) =>
+  Number.isSafeInteger(overview?.donatedCents) &&
+  overview.donatedCents >= 0 &&
+  Number.isSafeInteger(overview.targetCents) &&
+  overview.targetCents > 0 &&
+  Number.isSafeInteger(overview.fundedPercentage) &&
+  overview.fundedPercentage >= 0 &&
+  Number.isSafeInteger(overview.supporters) &&
+  overview.supporters >= 0 &&
+  Number.isSafeInteger(overview.daysRemaining) &&
+  overview.daysRemaining >= 0;
+
+const loadCampaignOverview = async () => {
+  try {
+    const response = await fetch("/api/campaign", {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    });
+
+    if (!response.ok) return;
+
+    const overview = await response.json();
+
+    if (!validCampaignOverview(overview)) return;
+
+    const progressPercentage = Math.min(overview.fundedPercentage, 100);
+
+    campaignElements.donated.textContent = euroFormatter.format(overview.donatedCents / 100);
+    campaignElements.target.textContent = euroFormatter.format(overview.targetCents / 100);
+    campaignElements.percentage.textContent = `${integerFormatter.format(overview.fundedPercentage)}%`;
+    campaignElements.supporters.textContent = integerFormatter.format(overview.supporters);
+    campaignElements.days.textContent = integerFormatter.format(overview.daysRemaining);
+    campaignElements.progress.setAttribute("aria-valuenow", progressPercentage);
+    campaignElements.progress.setAttribute(
+      "aria-label",
+      `Campaign is ${overview.fundedPercentage} percent funded`,
+    );
+    campaignElements.progress.querySelector(".progress__value").style.width = `${progressPercentage}%`;
+  } catch {
+    // Keep the sample values rendered in index.html when the backend is unavailable.
+  }
+};
+
+loadCampaignOverview();
 
 const showDonationStep = (step) => {
   document.querySelectorAll("[data-donation-step]").forEach((element) => {
@@ -20,7 +73,6 @@ const showDonationStep = (step) => {
 };
 
 const openDonationDialog = (amount = "") => {
-  pollToken += 1;
   donationForm?.reset();
   donationError.hidden = true;
   donationError.textContent = "";
@@ -38,7 +90,6 @@ const openDonationDialog = (amount = "") => {
 };
 
 const closeDonationDialog = () => {
-  pollToken += 1;
   if (typeof donationDialog.close === "function") {
     donationDialog.close();
   } else {
@@ -57,10 +108,6 @@ document.querySelectorAll("[data-donation-close], [data-donation-finish]").forEa
   button.addEventListener("click", closeDonationDialog);
 });
 
-donationDialog?.addEventListener("cancel", () => {
-  pollToken += 1;
-});
-
 donationDialog?.addEventListener("click", (event) => {
   if (event.target === donationDialog) closeDonationDialog();
 });
@@ -75,81 +122,36 @@ const normaliseMobileNumber = (value) => {
 };
 
 const showDonationResult = (kind, title, message) => {
-  const successful = kind === "paid";
+  const successful = kind === "pending";
   const icon = document.querySelector("[data-donation-result-icon]");
 
-  icon.textContent = successful ? "✓" : kind === "pending" ? "…" : "!";
+  icon.textContent = successful ? "✓" : "!";
   icon.dataset.kind = kind;
   document.querySelector("[data-donation-result-label]").textContent = successful
-    ? "Pagamento confirmado"
+    ? "Pedido enviado"
     : "Pedido não concluído";
   document.querySelector("[data-donation-result-title]").textContent = title;
   document.querySelector("[data-donation-result-message]").textContent = message;
   showDonationStep("result");
 };
 
-const pollDonation = async (orderId, token) => {
-  if (token !== pollToken) return;
+const showAmbiguousDonation = () => {
+  showDonationResult(
+    "pending",
+    "Confirma no MB WAY",
+    "Verifica a aplicação MB WAY. Se o pedido não aparecer, podes tentar novamente. Cada pedido só é cobrado se o confirmares.",
+  );
+};
 
-  if (Date.now() >= pollDeadline) {
-    showDonationResult(
-      "pending",
-      "Ainda sem confirmação",
-      "Não recebemos a confirmação a tempo. Se aprovaste o pedido, o pagamento será registado quando a confirmação chegar.",
-    );
-    return;
-  }
+const responseWithinFourSeconds = async (request) => {
+  const response = request
+    .then(async (result) => ({ result, body: await result.json().catch(() => ({})) }))
+    .catch(() => ({ ambiguous: true }));
+  const deadline = new Promise((resolve) => {
+    window.setTimeout(() => resolve({ ambiguous: true }), 4000);
+  });
 
-  try {
-    const response = await fetch(`/api/donations/${encodeURIComponent(orderId)}`, {
-      headers: { Accept: "application/json" },
-      cache: "no-store",
-    });
-    const donation = await response.json();
-
-    if (!response.ok) throw new Error("status request failed");
-    if (token !== pollToken) return;
-
-    if (donation.status === "paid") {
-      showDonationResult(
-        "paid",
-        "Obrigado pelo teu apoio!",
-        "O pagamento foi confirmado e o teu donativo ficou registado.",
-      );
-      return;
-    }
-
-    if (donation.status === "rejected") {
-      showDonationResult(
-        "rejected",
-        "Pedido recusado",
-        "O pedido foi recusado no MB WAY. Podes fechar esta janela e tentar novamente.",
-      );
-      return;
-    }
-
-    if (donation.status === "expired") {
-      showDonationResult(
-        "expired",
-        "O pedido expirou",
-        "O tempo para aprovar terminou. Fecha esta janela e cria um novo pedido.",
-      );
-      return;
-    }
-
-    if (donation.status === "failed") {
-      showDonationResult(
-        "failed",
-        "Não foi possível criar o pedido",
-        "Tenta novamente dentro de alguns instantes.",
-      );
-      return;
-    }
-  } catch {
-    // A temporary network error should not stop a payment that may still be approved.
-  }
-
-  window.setTimeout(() => pollDonation(orderId, token), 3000);
+  return Promise.race([response, deadline]);
 };
 
 donationForm?.addEventListener("submit", async (event) => {
@@ -173,14 +175,12 @@ donationForm?.addEventListener("submit", async (event) => {
     amount: amount.toFixed(2),
     mobileNumber,
   };
-  const email = formData.get("email").trim();
-  if (email) payload.email = email;
 
   donationSubmit.disabled = true;
   donationSubmit.textContent = "A enviar…";
 
   try {
-    const response = await fetch("/api/donations", {
+    const request = fetch("/api/donations", {
       method: "POST",
       headers: {
         Accept: "application/json",
@@ -188,25 +188,37 @@ donationForm?.addEventListener("submit", async (event) => {
       },
       body: JSON.stringify(payload),
     });
-    const donation = await response.json().catch(() => ({}));
+    const response = await responseWithinFourSeconds(request);
 
-    if (!response.ok) {
-      throw new Error(donation.error || "payment request failed");
+    if (response.ambiguous || response.result.ok) {
+      showAmbiguousDonation();
+    } else if (response.body.error === "declined") {
+      showDonationResult(
+        "declined",
+        "Pedido recusado",
+        "Confirma o número e os dados no MB WAY antes de tentares novamente.",
+      );
+    } else if (response.body.error === "unsuccessful") {
+      showDonationResult(
+        "failed",
+        "Não foi possível criar o pedido",
+        "Tenta novamente dentro de alguns instantes.",
+      );
+    } else if (response.body.error === "rate_limit_hit") {
+      donationError.textContent = "Foram feitos demasiados pedidos. Tenta novamente mais tarde.";
+      donationError.hidden = false;
+    } else if (response.body.error === "bad_phone_number") {
+      donationError.textContent = "Introduz um número de telemóvel português com 9 dígitos.";
+      donationError.hidden = false;
+    } else if (response.body.error === "bad_amount") {
+      donationError.textContent = "Introduz um valor de donativo válido.";
+      donationError.hidden = false;
+    } else {
+      donationError.textContent = "Não foi possível enviar o pedido. Tenta novamente.";
+      donationError.hidden = false;
     }
-
-    document.querySelector("[data-donation-amount]").textContent = currencyFormatter.format(
-      Number(donation.amount),
-    );
-    document.querySelector("[data-donation-order]").textContent = donation.orderId;
-    showDonationStep("waiting");
-
-    pollDeadline = Date.now() + 5 * 60 * 1000;
-    pollToken += 1;
-    pollDonation(donation.orderId, pollToken);
   } catch {
-    donationError.textContent =
-      "Não foi possível enviar o pedido MB WAY. Confirma os dados ou tenta novamente dentro de instantes.";
-    donationError.hidden = false;
+    showAmbiguousDonation();
   } finally {
     donationSubmit.disabled = false;
     donationSubmit.textContent = "Enviar pedido MB WAY";

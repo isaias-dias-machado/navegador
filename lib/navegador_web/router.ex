@@ -8,9 +8,9 @@ defmodule NavegadorWeb.Router do
   scope "/api", NavegadorWeb do
     pipe_through :api
 
-    post "/donations", MBWayController, :create
-    get "/donations/:id", MBWayController, :show
-    get "/payments/ifthenpay", MBWayController, :callback
+    get "/campaign", CampaignController, :show
+    post "/donations", DonationController, :create
+    get "/payments/ifthenpay", Callback, :callback
   end
 
   # Enable LiveDashboard and Swoosh mailbox preview in development

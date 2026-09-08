@@ -24,6 +24,7 @@ config :navegador, Navegador.Mailer, adapter: Swoosh.Adapters.Test
 config :navegador, Navegador.MBWay,
   mbway_key: "test-mbway-key",
   anti_phishing_key: "test-anti-phishing-key",
+  backoffice_key: "test-backoffice-key",
   request_options: [plug: {Req.Test, Navegador.MBWay}]
 
 # Disable swoosh api client as it is only required for production adapters

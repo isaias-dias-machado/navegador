@@ -1,44 +1,43 @@
 defmodule Navegador do
   @moduledoc """
-  * Req dependency used for requests.
-  * Reconciliation functions are called via a reconciliation GenServer.
-  * Amounts are expressed in cents in the core (transformed upon request send/receival)
+  Core MB WAY donation protocol.
 
-  I can't guarantee atomicity between the gatway and my backend. If you check
-  the ifthenpay API you can see that there is no way to reconcile pending requests.
-  OrderId is the only payment identification I care about since I may not get RequestId
-  in the case where the reply to the POST request may be lost. OrderIds are permanent,
-  unique within the merchant account and never reused. Amount, currency, merchant account
-  and payment method must also match before a payment is accepted as belonging to an order.
+  * Req is used for requests.
+  * Reconciliation is called via a reconciliation GenServer.
+  * Amounts are expressed in cents in the core and converted at the HTTP boundaries.
+
+  Atomicity cannot be guaranteed between the gateway and this backend. The IFTHENPAY API
+  cannot reconcile pending requests using OrderId. OrderId is the payment identification
+  this application relies on because RequestId may be lost with the POST response. OrderIds
+  are permanent, unique within the merchant account, and never reused. Amount, currency,
+  merchant account, and payment method must also match before accepting a payment.
   RequestId is optional metadata.
 
-  Each call to `create_donation/3` is an independent attempt with a new OrderId. Ambiguous
-  requests are never automatically retried. The user is responsible for retries and each
-  request they confirm in the MBWay app is a separate donation.
+  Every `create_donation/3` call is a separate attempt with a new, durably persisted
+  OrderId. Ambiguous gateway requests are not retried by this application; the user owns
+  retries and confirms each intended donation in MB WAY.
 
-  The request states describe what this application knows:
+  States describe local knowledge:
 
-  * `unknown` - the request is persisted locally but the gateway outcome is unknown.
-  * `pending` - the payment initialization request was acknowledged by the gateway.
-  * `unsuccessful` - the gateway reported a failure in the gateway.
-    The specific reason is stored separately.
-  * `declined` - the gateway declined the request.
+  * `unknown` - intent is durable but the gateway outcome is unknown.
+  * `pending` - initialization was acknowledged by the gateway.
+  * `unsuccessful` - initialization deterministically failed (`100` or `999`).
+  * `declined` - initialization was declined (`122`).
   * `paid` - a completed payment was positively verified.
 
-  Payment state precedence:
+  State precedence:
 
-  * `unknown` can transition to `pending`, `unsuccessful`, `declined` or `paid`.
+  * `unknown` can transition to `pending`, `unsuccessful`, `declined`, or `paid`.
   * `pending` can transition to `paid`.
-  * `unsuccessful` and `declined` can transition to `paid` if completed payment evidence is
-  later received via callback or reconciliation, but it should never happen in
-  prectice and must be logged as with warning level.
-  * `paid` never transitions to another state. Arrival order must never override these rules.
-  * A timeout, an unrecognized reply or absence from the completed payments list causes no
-    state transition.
+  * `unsuccessful` and `declined` can exceptionally transition to `paid` when later
+    completed-payment evidence arrives; this is logged as a warning.
+  * `paid` never transitions to another state. Arrival order cannot override this rule.
+  * A timeout, unrecognized response, or absence from the completed-payments list causes
+    no state transition.
 
-  The status of a pending request can only be queried with a RequestId. If the POST reply is
-  lost, the request cannot be reconciled as pending, rejected or expired using its OrderId.
-  It can still be reconciled as paid through a callback or the completed payments list.
+  Pending status can only be queried with RequestId. If the POST response is lost, the
+  attempt cannot be reconciled as pending, rejected, or expired using OrderId. It can still
+  be reconciled as paid through a callback or the completed-payments list.
 
   MB WAY API:
   https://ifthenpay.com/docs/en/api/mbway/
@@ -47,18 +46,45 @@ defmodule Navegador do
   https://www.ifthenpay.com/docs/en/api/list-of-payments-rest/
   """
 
+  import Ecto.Query
+
+  require Logger
+
+  alias Ecto.Changeset
+
+  alias Navegador.{
+    CampaignConfiguration,
+    CampaignState,
+    Donation,
+    MBWay,
+    PaymentProtocol,
+    RateLimiter,
+    Repo
+  }
+
+  @max_sqlite_integer 9_223_372_036_854_775_807
+  @max_order_id_length 15
+
   @type request_state() :: :unknown | :pending | :unsuccessful | :paid | :declined
   @type validation_result() :: {:error, :bad_phone_number} | {:error, :bad_amount}
-  @type request_payload() :: map()
   @type initialization_result() ::
           :unknown
-          | {:pending, String.t()}
-          | {:declined, String.t()}
-          | {:unsuccessful, String.t()}
+          | {:pending, String.t(), String.t() | nil}
+          | {:declined, String.t(), String.t() | nil}
+          | {:unsuccessful, String.t(), String.t() | nil}
+  @type callback_result() ::
+          :committed
+          | :already_paid
+          | {:error, :identity_mismatch | :unknown_order | term()}
+  @type campaign_overview() :: %{
+          donated_cents: non_neg_integer(),
+          target_cents: pos_integer(),
+          funded_percentage: non_neg_integer(),
+          supporters: non_neg_integer(),
+          days_remaining: non_neg_integer()
+        }
 
-  @typedoc """
-  Controller matches agains this type
-  """
+  @typedoc "Result interpreted by the donation HTTP controller."
   @type create_donation_result() ::
           :ok
           | {:error, :declined}
@@ -67,132 +93,350 @@ defmodule Navegador do
           | validation_result()
 
   @doc """
-    * phone numbers are strings with 9 digits and need to be converted into 351#123456789
-    * amount are euros expressed in cents.
+  Persists a donation attempt before sending its MB WAY initialization request.
 
-    We need 4 user facing messages:
-    * bad phone number
-    * bad amount
-    * {:error, :unsuccessful} -> redirect into retry page
-    * {:error, :declined} -> redirect into payment denied, check your data page
-    * :ok -> redirect into success page "Payments are made after confirmation in the app. Check the
-    MBWay app. Feel free to retry if it hasn't arrived, you will be
-    charged after confirmation in the app, only confirm once if you intend to donate once."
-
-    `:ok` means that the caller should show the MBWay guidance page. It does not mean that
-    the gateway accepted the request or that a payment was completed.
+  Phone numbers contain exactly nine digits and are normalized to `351#123456789`.
+  `:ok` tells the caller to show MB WAY guidance; it does not mean payment completed.
+  `:declined` tells the caller to show the denied/check-your-data message, while
+  `:unsuccessful` tells it to offer a fresh user-initiated attempt.
   """
-  @spec create_donation(integer(), integer(), tuple()) :: create_donation_result()
+  @spec create_donation(integer(), integer(), :inet.ip_address()) :: create_donation_result()
   def create_donation(phone_number, amount, ip) do
     with :ok <- validate_phone_number(phone_number),
          :ok <- validate_amount(amount),
-         # Use ETS storage
          :ok <- validate_rate_limit(ip) do
       phone_number = normalize_phone(phone_number)
+      donation = create_and_persist_unknown_request(phone_number, amount)
 
-      # attributes order_id atomically so no repeated order_ids, database failure should raise error.
-      # The request is persisted as unknown before any network request is made.
-      request_payload = create_and_persist_unknown_request(phone_number, amount)
+      donation
+      |> send_to_ifthenpay()
+      |> persist_initialization_result(donation)
+      |> creation_result()
+    end
+  end
 
-      # This function normalizes MB WAY initialization responses. The meaning of a status
-      # returned by the separate payment status endpoint is not used here.
-      # reason is the status code of the request: "000" | "100" | "122" | "999"
-      case send_to_ifthenpay(request_payload) do
-        :unknown ->
-          :ok
+  @doc """
+  Records an authenticated MB WAY callback using OrderId and amount as identity.
 
-        {:pending, reason} ->
-          transition_persisted_request(request_payload, :pending, reason)
-          :ok
+  RequestId is optional metadata. The callback controller must authenticate the
+  anti-phishing key and parse the amount before calling this function.
+  """
+  @spec complete_from_callback(pos_integer(), pos_integer(), String.t() | nil) ::
+          callback_result()
+  def complete_from_callback(order_id, amount_cents, request_id) do
+    payment = %{
+      order_id: order_id,
+      amount_cents: amount_cents,
+      currency: "EUR",
+      merchant_account: MBWay.mbway_key(),
+      payment_method: "MBWAY",
+      request_id: request_id,
+      paid_at: nil
+    }
 
-        {:declined, reason} ->
-          transition_persisted_request(request_payload, :declined, reason)
-          {:error, :declined}
+    transaction_result =
+      Repo.transaction(
+        fn -> complete_one_payment(payment, :callback, :strict) end,
+        mode: :immediate
+      )
 
-        {:unsuccessful, reason} ->
-          transition_persisted_request(request_payload, :unsuccessful, reason)
-          {:error, :unsuccessful}
+    case transaction_result do
+      {:ok, result} -> result
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    exception ->
+      Logger.error("callback payment transition failed: #{inspect(exception.__struct__)}")
+      {:error, :database_failure}
+  end
+
+  @doc """
+  Reconciles completed MB WAY payments. Only positively listed, exactly matching records
+  can become paid. The operation is idempotent and runs at startup and every six hours.
+  """
+  @spec reconcile() :: :ok | {:error, term()}
+  def reconcile do
+    with {:ok, payments, result_limit_reached?} <- get_ifthenpay_list_of_payments(),
+         :ok <- reconcile_database(payments) do
+      if result_limit_reached? do
+        Logger.warning("IFTHENPAY reconciliation reached the 1,000-payment result limit")
+        {:error, :result_limit_reached}
+      else
+        :ok
       end
     end
   end
 
   @doc """
-  * Requests can be in `unknown` state which means that they could either have been
-  dropped or processed.
+  Returns the current values displayed in the public campaign overview.
 
-  * Callbacks can get dropped by the network so requests in `pending` state
-  might have to become `paid`.
-
-  This function can only transition requests into `paid` state.
-
-  Completed payments must match an existing request's merchant account, payment method,
-  OrderId and amount. Unknown or mismatched records cause no financial state transition.
-  Absence from the list also causes no state transition.
-
-  Genserver calls every 6 hours. (Because ifthenpay does 8 five minute retries,
-  and 5 hourly retries after the first 8: total 5h40min)
-
-  Reconciliation also runs after startup and covers periods when the application was down;
-  it does not only inspect payments since the latest timer tick. Repeated and overlapping
-  completed payment results must be harmless.
-
-  Is idempotent.
+  Supporters are distinct mobile numbers attached to paid MB WAY donations. The external
+  amount contributes to donated cents but has no corresponding supporter information.
   """
-  @spec reconcile() :: :ok
-  def reconcile() do
-    source_of_truth_list = get_ifthenpay_list_of_payments()
-    reconcile_database(source_of_truth_list)
+  @spec get_campaign_overview() :: campaign_overview()
+  def get_campaign_overview do
+    {paid_cents, supporters, donated_external_cents} = campaign_database_statistics()
+    donated_cents = paid_cents + donated_external_cents
+    target_cents = CampaignConfiguration.target_cents!()
+
+    %{
+      donated_cents: donated_cents,
+      target_cents: target_cents,
+      funded_percentage: funded_percentage(donated_cents, target_cents),
+      supporters: supporters,
+      days_remaining: CampaignConfiguration.days_remaining()
+    }
   end
 
   @doc """
-  Returns the sum of all requests with status `paid` summed with a
-  `donated_external` ammount that is updated manually
+  Returns paid MB WAY donations plus the read-only external amount in campaign state.
+
+  The external amount is stored in cents for a future Telegram bot; this application does
+  not currently expose a writer for it.
   """
   @spec get_total_amount_donated() :: non_neg_integer()
-  def get_total_amount_donated() do
-    not_implemented!()
+  def get_total_amount_donated do
+    {paid_cents, _supporters, donated_external_cents} = campaign_database_statistics()
+    paid_cents + donated_external_cents
   end
 
-  @doc """
-  Updates the `donated_external` database field
-  """
-  @spec update_donated_external() :: :ok
-  def update_donated_external() do
-    not_implemented!()
+  @spec campaign_database_statistics() ::
+          {non_neg_integer(), non_neg_integer(), non_neg_integer()}
+  defp campaign_database_statistics do
+    {:ok, statistics} =
+      Repo.transaction(fn ->
+        paid_donations = where(Donation, [donation], donation.state == :paid)
+
+        paid_cents = Repo.aggregate(paid_donations, :sum, :amount_cents) || 0
+
+        supporters =
+          paid_donations
+          |> select([donation], count(donation.mobile_number, :distinct))
+          |> Repo.one!()
+
+        campaign_state = Repo.get!(CampaignState, 1)
+        {paid_cents, supporters, campaign_state.donated_external_cents}
+      end)
+
+    statistics
+  end
+
+  @spec funded_percentage(non_neg_integer(), pos_integer()) :: non_neg_integer()
+  defp funded_percentage(donated_cents, target_cents) do
+    div(donated_cents * 100 + div(target_cents, 2), target_cents)
   end
 
   @spec validate_phone_number(integer()) :: :ok | {:error, :bad_phone_number}
-  defp validate_phone_number(_phone_number), do: not_implemented!()
+  defp validate_phone_number(phone_number)
+       when phone_number >= 100_000_000 and phone_number <= 999_999_999,
+       do: :ok
+
+  defp validate_phone_number(_phone_number), do: {:error, :bad_phone_number}
 
   @spec validate_amount(integer()) :: :ok | {:error, :bad_amount}
-  defp validate_amount(_amount), do: not_implemented!()
+  defp validate_amount(amount) when amount > 0 and amount <= @max_sqlite_integer, do: :ok
+  defp validate_amount(_amount), do: {:error, :bad_amount}
 
-  @spec validate_rate_limit(tuple()) :: :ok | {:error, :rate_limit_hit}
-  defp validate_rate_limit(_ip), do: not_implemented!()
+  @spec validate_rate_limit(:inet.ip_address()) :: :ok | {:error, :rate_limit_hit}
+  defp validate_rate_limit(ip), do: RateLimiter.check(ip)
 
   @spec normalize_phone(integer()) :: String.t()
-  defp normalize_phone(_phone_number), do: not_implemented!()
+  defp normalize_phone(phone_number), do: "351##{phone_number}"
 
-  @spec create_and_persist_unknown_request(String.t(), integer()) :: request_payload()
-  defp create_and_persist_unknown_request(_phone_number, _amount), do: not_implemented!()
+  @spec create_and_persist_unknown_request(String.t(), pos_integer()) :: Donation.t()
+  defp create_and_persist_unknown_request(phone_number, amount) do
+    donation =
+      phone_number
+      |> Donation.intent_changeset(amount, MBWay.mbway_key())
+      |> Repo.insert!()
 
-  @spec send_to_ifthenpay(request_payload()) :: initialization_result()
-  defp send_to_ifthenpay(_request_payload), do: not_implemented!()
+    order_id = Integer.to_string(donation.id)
+
+    if String.length(order_id) > @max_order_id_length do
+      raise "generated IFTHENPAY OrderId exceeds 15 characters"
+    end
+
+    donation
+  end
+
+  @spec send_to_ifthenpay(Donation.t()) :: initialization_result()
+  defp send_to_ifthenpay(donation), do: MBWay.request_payment(donation)
+
+  @spec persist_initialization_result(initialization_result(), Donation.t()) :: request_state()
+  defp persist_initialization_result(:unknown, _donation), do: :unknown
+
+  defp persist_initialization_result({state, reason, request_id}, donation) do
+    transition_persisted_request(donation, state, reason, request_id)
+  end
 
   @spec transition_persisted_request(
-          request_payload(),
-          request_state(),
-          String.t()
-        ) :: :ok
-  defp transition_persisted_request(_request_payload, _state, _reason),
-    do: not_implemented!()
+          Donation.t(),
+          :pending | :unsuccessful | :declined,
+          String.t(),
+          String.t() | nil
+        ) :: request_state()
+  defp transition_persisted_request(donation, next_state, reason, request_id) do
+    transaction_result =
+      Repo.transaction(
+        fn ->
+          current = Repo.get!(Donation, donation.id)
+          evidence = {:initialization, next_state, reason}
+          attributes = initialization_attributes(current, evidence, reason, request_id)
 
-  @spec get_ifthenpay_list_of_payments() :: [map()]
-  defp get_ifthenpay_list_of_payments(), do: not_implemented!()
+          current
+          |> Changeset.change(attributes)
+          |> Repo.update!()
+          |> Map.fetch!(:state)
+        end,
+        mode: :immediate
+      )
 
-  @spec reconcile_database([map()]) :: :ok
-  defp reconcile_database(_payments), do: not_implemented!()
+    case transaction_result do
+      {:ok, state} -> state
+      {:error, _reason} -> initialization_commit_failed(donation.id)
+    end
+  rescue
+    _exception -> initialization_commit_failed(donation.id)
+  end
 
-  @spec not_implemented!() :: term()
-  defp not_implemented!(), do: Application.fetch_env!(:navegador, :not_implemented)
+  @spec initialization_attributes(
+          Donation.t(),
+          PaymentProtocol.evidence(),
+          String.t(),
+          String.t() | nil
+        ) :: map()
+  defp initialization_attributes(donation, evidence, reason, request_id) do
+    metadata = maybe_request_id(%{status_reason: reason}, donation, request_id)
+
+    case PaymentProtocol.transition(donation.state, evidence) do
+      {:transition, state} -> Map.put(metadata, :state, state)
+      :noop -> metadata
+    end
+  end
+
+  @spec initialization_commit_failed(pos_integer()) :: :unknown
+  defp initialization_commit_failed(order_id) do
+    Logger.error("initialization transition was not persisted for order #{order_id}")
+    :unknown
+  end
+
+  @spec creation_result(request_state()) :: :ok | {:error, :declined | :unsuccessful}
+  defp creation_result(state) when state in [:unknown, :pending, :paid], do: :ok
+  defp creation_result(:declined), do: {:error, :declined}
+  defp creation_result(:unsuccessful), do: {:error, :unsuccessful}
+
+  @spec get_ifthenpay_list_of_payments() ::
+          {:ok, [MBWay.completed_payment()], boolean()} | {:error, term()}
+  defp get_ifthenpay_list_of_payments, do: MBWay.list_completed_payments()
+
+  @spec reconcile_database([MBWay.completed_payment()]) :: :ok | {:error, term()}
+  defp reconcile_database(payments) do
+    transaction_result =
+      Repo.transaction(
+        fn ->
+          Enum.each(payments, &complete_one_payment(&1, :reconciliation, :ignore_invalid))
+        end,
+        mode: :immediate
+      )
+
+    case transaction_result do
+      {:ok, :ok} -> :ok
+      {:error, reason} -> {:error, reason}
+    end
+  rescue
+    exception ->
+      Logger.error("reconciliation database transaction failed: #{inspect(exception.__struct__)}")
+
+      {:error, :database_failure}
+  end
+
+  @spec complete_one_payment(
+          MBWay.completed_payment(),
+          :callback | :reconciliation,
+          :strict | :ignore_invalid
+        ) :: :committed | :already_paid | :ignored | no_return()
+  defp complete_one_payment(payment, source, invalid_mode) do
+    case Repo.get(Donation, payment.order_id) do
+      nil -> invalid_completion(invalid_mode, :unknown_order)
+      donation -> complete_known_payment(donation, payment, source, invalid_mode)
+    end
+  end
+
+  @spec complete_known_payment(
+          Donation.t(),
+          MBWay.completed_payment(),
+          :callback | :reconciliation,
+          :strict | :ignore_invalid
+        ) :: :committed | :already_paid | :ignored | no_return()
+  defp complete_known_payment(donation, payment, source, invalid_mode) do
+    if payment_identity_matches?(donation, payment) do
+      persist_completed_transition(donation, payment, source)
+    else
+      invalid_completion(invalid_mode, :identity_mismatch)
+    end
+  end
+
+  @spec invalid_completion(:strict | :ignore_invalid, atom()) :: :ignored | no_return()
+  defp invalid_completion(:ignore_invalid, _reason), do: :ignored
+  defp invalid_completion(:strict, reason), do: Repo.rollback(reason)
+
+  @spec persist_completed_transition(
+          Donation.t(),
+          MBWay.completed_payment(),
+          :callback | :reconciliation
+        ) :: :committed | :already_paid
+  defp persist_completed_transition(donation, payment, source) do
+    attributes = maybe_request_id(%{}, donation, payment.request_id)
+
+    case PaymentProtocol.transition(donation.state, {:completed, source}) do
+      {:transition, :paid} ->
+        warn_on_exceptional_paid_transition(donation)
+
+        donation
+        |> Changeset.change(
+          Map.merge(attributes, %{state: :paid, paid_at: payment.paid_at || DateTime.utc_now()})
+        )
+        |> Repo.update!()
+
+        :committed
+
+      :noop ->
+        maybe_update_metadata(donation, attributes)
+        :already_paid
+    end
+  end
+
+  @spec maybe_request_id(map(), Donation.t(), String.t() | nil) :: map()
+  defp maybe_request_id(attributes, %{request_id: nil}, request_id)
+       when is_binary(request_id) and request_id != "",
+       do: Map.put(attributes, :request_id, request_id)
+
+  defp maybe_request_id(attributes, _donation, _request_id), do: attributes
+
+  @spec maybe_update_metadata(Donation.t(), map()) :: :ok
+  defp maybe_update_metadata(_donation, attributes) when map_size(attributes) == 0, do: :ok
+
+  defp maybe_update_metadata(donation, attributes) do
+    donation
+    |> Changeset.change(attributes)
+    |> Repo.update!()
+
+    :ok
+  end
+
+  @spec payment_identity_matches?(Donation.t(), MBWay.completed_payment()) :: boolean()
+  defp payment_identity_matches?(donation, payment) do
+    donation.amount_cents == payment.amount_cents and donation.currency == payment.currency and
+      donation.merchant_account == payment.merchant_account and
+      donation.payment_method == payment.payment_method
+  end
+
+  @spec warn_on_exceptional_paid_transition(Donation.t()) :: :ok
+  defp warn_on_exceptional_paid_transition(%{state: state, id: order_id})
+       when state in [:unsuccessful, :declined] do
+    Logger.warning("completed evidence moved #{state} order #{order_id} to paid")
+    :ok
+  end
+
+  defp warn_on_exceptional_paid_transition(_donation), do: :ok
 end

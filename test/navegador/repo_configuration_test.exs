@@ -1,8 +1,10 @@
 defmodule Navegador.RepoConfigurationTest do
   use Navegador.DataCase, async: false
 
+  alias Ecto.Adapters.SQL
+
   test "SQLite uses write-ahead logging" do
-    result = Ecto.Adapters.SQL.query!(Navegador.Repo, "PRAGMA journal_mode", [])
+    result = SQL.query!(Navegador.Repo, "PRAGMA journal_mode", [])
 
     assert result.rows == [["wal"]]
   end

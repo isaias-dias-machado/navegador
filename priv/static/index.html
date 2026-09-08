@@ -31,26 +31,26 @@
 
           <section class="funding-summary" aria-labelledby="funding-title">
             <h2 class="funding-summary__label" id="funding-title">Progresso</h2>
-            <p class="funding-summary__amount">18,640€</p>
-            <p class="funding-summary__goal">objetivo 25,000€</p>
+            <p class="funding-summary__amount" data-campaign-donated>18,640€</p>
+            <p class="funding-summary__goal">objetivo <span data-campaign-target>25,000€</span></p>
 
             <div class="progress" role="progressbar" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"
-              aria-label="Campaign is 75 percent funded">
+              aria-label="Campaign is 75 percent funded" data-campaign-progress>
               <span class="progress__value"></span>
             </div>
 
             <dl class="campaign-stats">
               <div class="campaign-stats__item">
                 <dt class="campaign-stats__label">Funded</dt>
-                <dd class="campaign-stats__value">75%</dd>
+                <dd class="campaign-stats__value" data-campaign-percentage>75%</dd>
               </div>
               <div class="campaign-stats__item">
                 <dt class="campaign-stats__label">Supporters</dt>
-                <dd class="campaign-stats__value">214</dd>
+                <dd class="campaign-stats__value" data-campaign-supporters>214</dd>
               </div>
               <div class="campaign-stats__item">
                 <dt class="campaign-stats__label">Days left</dt>
-                <dd class="campaign-stats__value">18</dd>
+                <dd class="campaign-stats__value" data-campaign-days>18</dd>
               </div>
             </dl>
 
@@ -600,14 +600,6 @@
             </span>
           </label>
 
-          <label class="donation-field">
-            <span class="donation-field__label">Email <span>(opcional)</span></span>
-            <span class="donation-field__control">
-              <input name="email" type="email" inputmode="email" autocomplete="email"
-                placeholder="nome@exemplo.pt" />
-            </span>
-          </label>
-
           <p class="donation-form__error" data-donation-error role="alert" hidden></p>
 
           <button class="button button--primary button--large button--full donation-form__submit" type="submit">
@@ -617,18 +609,6 @@
             O pagamento só fica concluído depois de o aprovares na aplicação MB WAY.
           </p>
         </form>
-      </section>
-
-      <section class="donation-step donation-status" data-donation-step="waiting" aria-live="polite" hidden>
-        <span class="donation-status__pulse" aria-hidden="true"></span>
-        <p class="eyebrow">Pedido enviado</p>
-        <h2 class="donation-dialog__title">Aprova no MB WAY</h2>
-        <p class="donation-dialog__intro">
-          Enviámos um pedido de <strong data-donation-amount></strong> para o teu telemóvel. Aprova-o nos próximos
-          minutos.
-        </p>
-        <p class="donation-status__reference">Referência: <strong data-donation-order></strong></p>
-        <p class="donation-status__checking">A confirmar o pagamento<span aria-hidden="true">…</span></p>
       </section>
 
       <section class="donation-step donation-status" data-donation-step="result" aria-live="polite" hidden>
