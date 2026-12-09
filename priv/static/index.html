@@ -4,30 +4,36 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="O Navegador - Espaço Cultural" />
-  <title>O Navegador — Crowdfunding</title>
+  <meta name="description" content="O Navegador 2.0 — Ajuda-nos a criar um clube sociocultural na cidade do Porto." />
+  <title>O Navegador 2.0 — Crowdfunding</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 
 <body>
   <main id="topo">
     <article class="campaign">
+      <h1 class="campaign__banner">
+        <img class="campaign__banner-img" src="images/novo-banner.jpg" alt="O Navegador 2.0" />
+      </h1>
       <header class="campaign__header page-container">
-        <div>
-          <h1 class="campaign__title">O Navegador 20</h1>
+        <div class="campaign__hero-intro">
           <p class="campaign__summary">
-            Ajuda-nos a criar no coração do Porto um espaço de convívio, partilha e
-            cultura, pensado para acolher artistas, projectos locais e toda a comunidade.
+            <strong>Ajuda-nos a criar um clube sociocultural na cidade do Porto. Objetivo: €25.000</strong>
+            Acreditamos que é a comunidade que dá vida a uma cidade — através de pessoas que se juntam e partilham ideias — workshops que envolvem o corpo — música que ecoa numa sala — danças que aproximam desconhecidos — e refeições que juntam pessoas à volta da mesa (como só uma mesa portuguesa sabe fazer). A saúde manifesta-se de muitas formas, e este será um espaço para a cultivar — no corpo, na mente, no conhecimento e comunidade!
           </p>
         </div>
 
         <div class="campaign__overview">
-          <figure class="media-placeholder media-placeholder--hero" aria-label="Image placeholder">
-            <span class="media-placeholder__sun" aria-hidden="true"></span>
-            <span class="media-placeholder__leaf media-placeholder__leaf--left" aria-hidden="true"></span>
-            <span class="media-placeholder__leaf media-placeholder__leaf--right" aria-hidden="true"></span>
-            <figcaption class="media-placeholder__label">Project image</figcaption>
-          </figure>
+          <div class="media-placeholder media-placeholder--hero">
+            <video
+              class="media-placeholder__video"
+              controls
+              playsinline
+              preload="metadata">
+              <source src="images/video.mp4" type="video/mp4" />
+              O teu navegador não suporta a reprodução de vídeo.
+            </video>
+          </div>
 
           <section class="funding-summary" aria-labelledby="funding-title">
             <h2 class="funding-summary__label" id="funding-title">Progresso</h2>
@@ -41,50 +47,43 @@
 
             <dl class="campaign-stats">
               <div class="campaign-stats__item">
-                <dt class="campaign-stats__label">Funded</dt>
+                <dt class="campaign-stats__label">Financiado</dt>
                 <dd class="campaign-stats__value" data-campaign-percentage>75%</dd>
               </div>
               <div class="campaign-stats__item">
-                <dt class="campaign-stats__label">Supporters</dt>
+                <dt class="campaign-stats__label">Apoiantes</dt>
                 <dd class="campaign-stats__value" data-campaign-supporters>214</dd>
               </div>
               <div class="campaign-stats__item">
-                <dt class="campaign-stats__label">Days left</dt>
+                <dt class="campaign-stats__label">Dias restantes</dt>
                 <dd class="campaign-stats__value" data-campaign-days>18</dd>
               </div>
             </dl>
 
             <a class="button button--primary button--large button--full" href="#rewards" data-donate>
-              Doar com MBWay
+              Doar com MB WAY
             </a>
-
-            <!-- <p class="funding-summary__assurance">
-              <span>
-                All-or-nothing funding. You’ll only be charged if the project
-                meets its goal.
-              </span>
-            </p> -->
           </section>
         </div>
       </header>
 
-      <nav class="campaign-nav" aria-label="Campaign sections">
+      <nav class="campaign-nav" aria-label="Secções da campanha">
         <div class="campaign-nav__inner page-container">
           <ul class="campaign-nav__list">
             <li class="campaign-nav__item">
-              <a class="campaign-nav__link campaign-nav__link--active" href="#projeto">Projeto</a>
+              <a class="campaign-nav__link campaign-nav__link--active" href="#projeto">O Projeto</a>
             </li>
             <li class="campaign-nav__item">
-              <a class="campaign-nav__link" href="#situacao">Situação</a>
+              <a class="campaign-nav__link" href="#espaco">O Espaço</a>
             </li>
             <li class="campaign-nav__item">
-              <a class="campaign-nav__link" href="#apoio">Apoio</a>
+              <a class="campaign-nav__link" href="#contributo">O Contributo</a>
             </li>
             <li class="campaign-nav__item">
-              <a class="campaign-nav__link" href="#premios">Prémios</a>
+              <a class="campaign-nav__link" href="#premios">O que levas contigo</a>
             </li>
             <li class="campaign-nav__item">
-              <a class="campaign-nav__link" href="#25">25.000€</a>
+              <a class="campaign-nav__link" href="#manifesto">O Manifesto</a>
             </li>
           </ul>
           <a class="button button--primary button--small campaign-nav__action" href="#topo">
@@ -95,478 +94,325 @@
 
       <div class="campaign__content page-container">
         <div class="campaign__story-column">
-          <section class="story" id="story" aria-labelledby="story-title">
-            <h2 class="visually-hidden" id="story-title">Our story</h2>
-            <!-- <div class="story__lead">
-              <h2>O Navegador: Cultura, Convívio e Comunidade no Porto</h2>
-              <p class="story__lead-">
-                A associação O Navegador promove um espaço comunitário de convívio, partilha e
-                cultura no Porto. Apoia projetos locais e aproxima a comunidade através de três
-                áreas principais: música, dança e movimento; alimentação e convívio; e cultura
-                local, com workshops, apresentações, conversas e troca de conhecimentos. O
-                objetivo é acolher mais iniciativas da cidade e fortalecer a colaboração e a
-                participação cultural.
-              </p>
-            </div> -->
-
+          <section class="story" id="story" aria-labelledby="projeto">
             <section class="story-section" aria-labelledby="projeto">
-              <h2 class="story-section__title" id="projeto">O Navegador 20: Cultura, Convívio e Comunidade no
-                Porto</h2>
-
+              <h2 class="story-section__title" id="projeto">O Projeto: Navegador</h2>
               <p class="story-section__copy">
-                Vimos convidar-te a conhecer o projecto O Navegador 20 e pedir o teu apoio,
-                através deste crowdfunding, para nos ajudares no próximo passo do projecto. A
-                associação O Navegador, actualmente albergada num pequeno estúdio no Bonfim,
-                pretende dar o salto para um novo espaço físico no centro do Porto onde possa
-                continuar a crescer e abrir as portas a mais projectos da cidade (actualmente,
-                alberga principalmente o Bota Swing e o Brocolá). Um navegador sócio-cultural,
-                destinado a ser um espaço de convívio, partilha e cultura que assenta na acção
-                por três pilares:
+                Somos o João Gil e a Andreia M. Tavares e começámos este projeto no nosso estúdio, O Navegador, na rua dos Navegantes no Bonfim, onde se desenvolveram os nossos projetos de dança social Bota Swing e de culinária vegana Brocolá. Ao longo de 4 anos, estes projetos foram crescendo e, em simultâneo, o espaço acolheu outras atividades: aulas de danças variadas, capoeira, yoga, concertos de meditação, noites de jogos de tabuleiro, diversos projetos artísticos, workshops de cozinha e concertos intimistas. Eventualmente, o espaço tornou-se pequeno para todos nós, e por isso decidimos dar o salto — o Navegador 2.0!
               </p>
-              <ol class="story__pillars">
-                <li>Música, Dança Social e Movimento;</li>
-                <li>Alimentação e Convívio;</li>
-                <li>Cultura Local, Workshops, apresentações, partilhas e conversas.</li>
-              </ol>
-              <!-- <p class="story-section__copy"> -->
-              <!--   Greenhouse Commons will be a volunteer-led growing space, open to -->
-              <!--   everyone. Local families will grow fresh produce, schools will run -->
-              <!--   hands-on nature sessions, and neighbours of all ages can share what -->
-              <!--   they know—from seed saving to cooking. -->
-              <!-- </p> -->
+            </section>
 
-              <figure class="media-placeholder media-placeholder--story"
-                aria-label="Image placeholder for volunteers gardening">
-                <figcaption class="media-placeholder__label">Community image</figcaption>
+            <section class="story-section" aria-labelledby="salto">
+              <h2 class="story-section__title" id="salto">O Salto: Navegador 2.0</h2>
+              <p class="story-section__copy">
+                O sonho era encontrar um lugar que desse continuidade ao crescimento destes projetos, criando mais espaço para outros projetos como os nossos.
+              </p>
+              <p class="story-section__copy">
+                Nasce um clube sociocultural com 3 grandes áreas de foco:
+              </p>
+
+              <ol class="feature-list">
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">01</span>
+                  <div>
+                    <h3 class="feature-list__title">Música, Dança Social &amp; Movimento</h3>
+                    <p class="feature-list__copy">
+                      Workshops e aulas regulares (da dança ao bem-estar), encontros de dança social, concertos, jam sessions e uma "school of rock" para crianças e adultos.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">02</span>
+                  <div>
+                    <h3 class="feature-list__title">Comida &amp; Convívio</h3>
+                    <p class="feature-list__copy">
+                      A casa da Brocolá: uma cozinha que procura divulgar a culinária vegana através de workshops temáticos, jantares e almoços ocasionais por reserva, refeições estilo “take away” — o chamado "comida p’ra casa" — para membros do clube, e ainda através da promoção e acolhimento de chefs convidados para jantares temáticos.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">03</span>
+                  <div>
+                    <h3 class="feature-list__title">Cultura Local &amp; Encontros</h3>
+                    <p class="feature-list__copy">
+                      Portas abertas para juntar pessoas, nutrindo a comunidade e a partilha de conhecimento através de conversas (sobre temas da atualidade ou áreas de especialização pessoal), clubes (de leitura, poesia, costura...) e encontros (drink &amp; draw, noites de jogos de tabuleiro...).
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <section class="story-section" aria-labelledby="espaco">
+              <h2 class="story-section__title" id="espaco">O Espaço</h2>
+              <p class="story-section__copy">
+                Procurámos durante muito tempo… Mas encontrámos!
+              </p>
+              <p class="story-section__copy">
+                Aceitamos o desafio de arrendar uma garagem vazia, com um armazém nas traseiras e um jardim, e transformá-los no nosso clube com:
+              </p>
+
+              <dl class="space-grid">
+                <div class="space-card">
+                  <dt class="space-card__title">Cozinha + Bar + Cafetaria</dt>
+                  <dd class="space-card__copy">
+                    Cozinha, estilo "open kitchen", de 25m² para cozinhar e realizar workshops, com bar de serviço e serviço de cafetaria de apoio a encontros.
+                  </dd>
+                </div>
+
+                <div class="space-card">
+                  <dt class="space-card__title">Zona Lounge</dt>
+                  <dd class="space-card__copy">
+                    Espaço de estar com 40 lugares sentados, que acolhe todo o tipo de clubes e atividades, como jantares/almoços ocasionais por reserva, encontros para jogos de tabuleiro, clube de xadrez, noites de poesia, “drink &amp; draw”, clube de leitura, apresentações de projetos, e projeções de vídeo.
+                  </dd>
+                </div>
+
+                <div class="space-card">
+                  <dt class="space-card__title">Sala 1</dt>
+                  <dd class="space-card__copy">
+                    Uma sala de 60m² com pavimento de madeira, sistema de som e espelho, dedicada a todo o tipo de aulas e workshops.
+                  </dd>
+                </div>
+
+                <div class="space-card">
+                  <dt class="space-card__title">Sala 2</dt>
+                  <dd class="space-card__copy">
+                    Um armazém de 120m² com teto alto, pavimento de madeira e sistema de som, preparado para receber encontros e concertos variados.
+                  </dd>
+                </div>
+
+                <div class="space-card space-card--wide">
+                  <dt class="space-card__title">Jardim</dt>
+                  <dd class="space-card__copy">
+                    Um espaço exterior amplo, conectado à Sala 2, onde poderão acontecer atividades, workshops e encontros. E, claro, um lugar para relaxar, apanhar sol e conviver.
+                  </dd>
+                </div>
+              </dl>
+
+              <figure class="campaign-media campaign-media--planta">
+                <img class="campaign-media__img" src="images/plantasf.png" alt="Planta do espaço O Navegador 2.0" />
+                <figcaption class="campaign-media__caption">Planta do espaço</figcaption>
               </figure>
             </section>
 
-            <!-- <section class="organiser" aria-labelledby="organiser-title">
-            <div class="organiser__avatar" aria-hidden="true">GC</div>
-            <div>
-              <p class="organiser__label">Project by</p>
-              <h2 class="organiser__name" id="organiser-title">Greenhouse Commons</h2>
-              <address class="organiser__location">Bristol, United Kingdom</address>
-            </div>
-            <a class="organiser__link" href="#organiser-title">View profile</a>
-          </section> -->
-          </section>
-          <section class="story-section" aria-labelledby="situacao">
-            <h2 class="story-section__title" id="situacao">A nossa situação</h2>
-            <p class="story-section__copy">
-              Neste momento conseguimos o arrendamento de um imóvel por 8
-              anos, que se encontra em bruto e precisamos da tua ajuda
-              financeira para o implementar. Consiste numa garagem de tecto
-              alto e um armazém traseiro com jardim. O nosso design do espaço
-              Inclui:
-            </p>
-
-            <ul>
-              <li class="story-section__copy">
-                Garagem (200m2) - Zona de Alimentação, zona de jantares de grupo
-                e encontros de mesa, Cozinha, 3 WCs e Sala de Aulas (65 m2).
-              </li>
-
-              <li class="story-section__copy">
-                Armazém (120m2) - Salão de Eventos com soundsystem, palco
-                montado, bar, isolamento e tratamento acústico e jardim de
-                convívio.
-              </li>
-            </ul>
-
-            <p class="story-section__copy">
-              Para a transformação total do imóvel que visualizamos estimamos necessitar 65 mil euros. Neste momento,
-              o projecto tem 40 mil euros e 5 rendas asseguradas para criar este projecto. Precisávamos do apoio de
-              todos para angariar os 25 mil euros restantes que nos vão permitir encontrar as melhores soluções para
-              apresentar ao público um espaço com boas condições para todos, trabalhadores e clientes.
-            </p>
-
-            <h2 id="apoio">
-              Para o que estás a contribuir?
-            </h2>
-            <!-- <p class="story-section__copy">
-                Para empoderar um projecto com um modelo associativo, que tem como objectivo trazer cultura,
-                alimentação, lazer, diversidade e conversas a preços comunitários. Que pretende abrir as portas a vários
-                projectos da própria cidade e criar um espaço comum de convívio citadino e de envolvência local. Um
-                espaço interactivo, sempre com propostas e partilhas interessantes, atuais e divertidas, albergando
-                desde artistas visuais, dançarinos, músicos, cozinheiros, social workers e outros.
-                Gostarias de saber mais detalhes? Vê a nossa apresentação do projeto!
-              </p> -->
-
-            <ol class="feature-list">
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">01</span>
-                <div>
-                  <h3 class="feature-list__title">Um modelo associativo</h3>
-                  <p class="feature-list__copy">
-                    Um projeto criado para fortalecer a comunidade através de um modelo participativo, acessível e
-                    colaborativo.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">02</span>
-                <div>
-                  <h3 class="feature-list__title">Cultura, alimentação e lazer</h3>
-                  <p class="feature-list__copy">
-                    Uma programação que reúne cultura, gastronomia e momentos de lazer a preços comunitários.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">03</span>
-                <div>
-                  <h3 class="feature-list__title">Diversidade e conversa</h3>
-                  <p class="feature-list__copy">
-                    Um lugar inclusivo onde diferentes pessoas, ideias e experiências se encontram e dialogam.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">04</span>
-                <div>
-                  <h3 class="feature-list__title">Portas abertas à cidade</h3>
-                  <p class="feature-list__copy">
-                    Um espaço disponível para acolher, apoiar e dar visibilidade a diversos projetos da própria
-                    cidade.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">05</span>
-                <div>
-                  <h3 class="feature-list__title">Convívio e envolvimento local</h3>
-                  <p class="feature-list__copy">
-                    Um espaço comum de convívio citadino que aproxima a comunidade e incentiva a participação local.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">06</span>
-                <div>
-                  <h3 class="feature-list__title">Propostas atuais e divertidas</h3>
-                  <p class="feature-list__copy">
-                    Um ambiente interativo, sempre preenchido por propostas, experiências e partilhas interessantes.
-                  </p>
-                </div>
-              </li>
-
-              <li class="feature-list__item">
-                <span class="feature-list__number" aria-hidden="true">07</span>
-                <div>
-                  <h3 class="feature-list__title">Uma comunidade multidisciplinar</h3>
-                  <p class="feature-list__copy">
-                    Um ponto de encontro para artistas visuais, dançarinos, músicos, cozinheiros, profissionais da
-                    área social e muitos outros.
-                  </p>
-                </div>
-              </li>
-            </ol>
-          </section>
-
-          <section class="rewards" id="rewards" aria-labelledby="premios">
-            <header class="rewards__header">
-              <h2 class="rewards__title" id="premios">Prémios</h2>
-              <p class="rewards__intro">
-                Escolhe o teu nível de apoio e faz parte da história d'O Navegador 20.
+            <section class="story-section" aria-labelledby="contributo">
+              <h2 class="story-section__title" id="contributo">O Contributo</h2>
+              <p class="story-section__copy">
+                <strong>Porque precisamos de 25.000 €:</strong>
               </p>
-            </header>
+              <p class="story-section__copy">
+                Conseguimos um contrato de arrendamento de 8 anos para concretizar o Navegador 2.0. Trata-se de uma renda elevada, da transformação de um espaço vazio num espaço habitável e, automaticamente, de um salto significativo em relação ao nosso estúdio anterior. Com o nosso investimento inicial, criámos grande parte da infraestrutura básica necessária e assegurámos as primeiras quatro rendas (de Agosto a Novembro). Agora, os 25.000 € dariam um impulso fundamental para melhorar as condições do espaço, cobrindo a maior parte do que está em falta:
+              </p>
 
-            <article class="reward-card">
-              <header class="reward-card__header">
-                <p class="reward-card__pledge-label">Contribuição</p>
-                <p class="reward-card__amount">10 €</p>
+              <ol class="feature-list">
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">01</span>
+                  <div>
+                    <h3 class="feature-list__title">Projeto de Segurança contra Incêndios</h3>
+                    <p class="feature-list__copy">
+                      Criar um projeto de segurança contra incêndios, bem como a sua implementação. Será necessário contratar um engenheiro especializado e um arquiteto para o desenho do espaço e, posteriormente, implementar todo o projeto. Estes projetos normalmente envolvem a instalação de pontos de água de segurança, extintores, sinalética e luzes de emergência, mantas de proteção, portas corta-fogo, etc. Ainda estamos no início do processo, mas estimamos um valor mínimo de <strong>5.000 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">02</span>
+                  <div>
+                    <h3 class="feature-list__title">Licenciamento &amp; Início de Atividade</h3>
+                    <p class="feature-list__copy">
+                      Para estarmos em funcionamento, precisamos de um advogado e de um contabilista para tratarmos do licenciamento e dos detalhes necessários à abertura do estabelecimento. Estimativa de custo: <strong>1.000 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">03</span>
+                  <div>
+                    <h3 class="feature-list__title">Segurança do Espaço</h3>
+                    <p class="feature-list__copy">
+                      Para além da segurança contra incêndios, há a segurança do próprio espaço, com a instalação de um sistema de câmaras de vigilância/alarmes e o reforço de fechaduras, para garantir a segurança de todos e de todo o equipamento do espaço. Estimativa de custo: <strong>1.700 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">04</span>
+                  <div>
+                    <h3 class="feature-list__title">Website &amp; Plano de Marketing</h3>
+                    <p class="feature-list__copy">
+                      Criar um site que seja intuitivo para os sócios do clube e para os visitantes. No site, dará para consultar o calendário, reservar comida, registar entradas para os eventos e consultar/confirmar os registos já feitos através da página de membro. Estimativa de custo: <strong>1.200 €</strong>. Para divulgar o espaço, terá de ser também criado um plano de marketing que envolve o desenvolvimento de linguagem, design e vídeo. Estimativa de custo: <strong>1.200 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">05</span>
+                  <div>
+                    <h3 class="feature-list__title">Sistema de Faturação</h3>
+                    <p class="feature-list__copy">
+                      Adquirir um sistema de faturação e os respetivos equipamentos, para o bar da Sala 2 e para a Cozinha/Lounge. Estimativa em estudo: <strong>700 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">06</span>
+                  <div>
+                    <h3 class="feature-list__title">Rendas &amp; Empréstimo</h3>
+                    <p class="feature-list__copy">
+                      O empréstimo que conseguimos já foi todo investido nas obras estruturais básicas e em algum equipamento do espaço. Por isso, esta parte do apoio vai cobrir dois meses de renda e da prestação do empréstimo, o que nos dá margem para abrir portas mais depressa, sem a pressão dos primeiros meses. Custo: <strong>6.600 €</strong>.
+                    </p>
+                  </div>
+                </li>
+
+                <li class="feature-list__item">
+                  <span class="feature-list__number" aria-hidden="true">07</span>
+                  <div>
+                    <h3 class="feature-list__title">Sala 2</h3>
+                    <p class="feature-list__copy">
+                      A nossa sala de eventos já tem o essencial para funcionar, mas ainda faltam alguns pormenores importantes:
+                    </p>
+                    <p class="feature-list__copy">
+                      <strong>Isolamento e tratamento acústico:</strong> É um ponto fundamental para podermos ter eventos com música ao vivo neste salão. O objetivo é reduzir ao mínimo o som que chega aos vizinhos e à Sala 1, adjacente ao salão. Ao mesmo tempo, o tratamento acústico melhora a qualidade do som dentro da sala, reduzindo os ecos e a reverberação. Já demos os primeiros passos com a construção de "bass traps" e a instalação de cortinas acústicas. Ainda falta isolar os 120 m² de teto e a parede que partilhamos com a Sala 1, e criar mais pontos para atenuar os ecos. Custo estimado: <strong>3.500 €</strong>.
+                    </p>
+                    <p class="feature-list__copy">
+                      <strong>Equipamento de palco:</strong> Queremos ter um palco sempre pronto a receber músicos. Alugar equipamento é muito caro, o que se reflete automaticamente na subida do preço dos bilhetes. Com equipamento próprio, conseguimos ter eventos com música ao vivo de forma sustentável e a preços mais acessíveis. O espaço precisa de: bateria, amplificadores de guitarra e baixo, microfones para sopros, bateria e voz, tripés de microfone, cabos de som e monição de palco. E, se o crowdfunding correr mesmo bem, ter um piano de parede também está na lista! Custo estimado: <strong>5.300 €</strong>.
+                    </p>
+                  </div>
+                </li>
+              </ol>
+            </section>
+
+            <section class="rewards" id="rewards" aria-labelledby="premios">
+              <header class="rewards__header">
+                <h2 class="rewards__title" id="premios">O que levas contigo</h2>
+                <p class="rewards__intro">
+                  Cada euro doado volta à cidade em forma de cultura local e de uma nova casa onde diferentes comunidades se encontram e se cruzam. Como agradecimento pelo teu apoio, preparámos também três recompensas simbólicas:
+                </p>
               </header>
-              <h3 class="reward-card__title">Nome no Mural da Comunidade</h3>
-              <ul class="reward-card__benefits">
-                <li>Nome escrito à mão no “Mural dos Fundadores/Apoiantes” na parede da associação.</li>
-              </ul>
-              <button class="button button--outline button--full reward-card__action" type="button" data-donate
-                data-donate-amount="10">
-                Apoiar com 10 €
-              </button>
-            </article>
 
-            <article class="reward-card">
-              <header class="reward-card__header">
-                <p class="reward-card__pledge-label">Contribuição</p>
-                <p class="reward-card__amount">20 €</p>
-              </header>
-              <h3 class="reward-card__title">Experiência de Boas-Vindas</h3>
-              <!-- <p class="reward-card__subtitle">Gastronomia &amp; Arte</p> -->
-              <ul class="reward-card__benefits">
-                <li>Todos os anteriores.</li>
-                <li>10% de desconto na primeira mensalidade de qualquer modalidade.</li>
-              </ul>
-              <button class="button button--outline button--full reward-card__action" type="button" data-donate
-                data-donate-amount="20">
-                Apoiar com 20 €
-              </button>
-            </article>
-
-            <article class="reward-card">
-              <header class="reward-card__header">
-                <p class="reward-card__pledge-label">Contribuição</p>
-                <p class="reward-card__amount">30 €</p>
-              </header>
-              <h3 class="reward-card__title">Kit Degustação &amp; Movimento</h3>
-              <ul class="reward-card__benefits">
-                <li>Todos os anteriores.</li>
-                <li>Um almoço ou jantar na associação com o Brocolá.</li>
-              </ul>
-              <button class="button button--outline button--full reward-card__action" type="button" data-donate
-                data-donate-amount="30">
-                Apoiar com 30 €
-              </button>
-            </article>
-
-            <article class="reward-card reward-card--featured">
-              <div class="reward-card__body">
+              <article class="reward-card">
                 <header class="reward-card__header">
                   <p class="reward-card__pledge-label">Contribuição</p>
-                  <p class="reward-card__amount">50 €</p>
+                  <p class="reward-card__amount">15 €</p>
                 </header>
-                <h3 class="reward-card__title">Cartão de Amigo</h3>
-                <p class="reward-card__subtitle">Passaporte Cultural</p>
+                <h3 class="reward-card__title">O Navegante Solidário</h3>
                 <ul class="reward-card__benefits">
-                  <li>Todos os anteriores.</li>
-                  <li>
-                    Estatuto de Sócio-Apoiante durante o 1.º ano, com 15% de desconto fixo na cantina
-                    vegan e em todos os workshops durante 12 meses.
-                  </li>
+                  <li>O teu nome fica no Mural dos Navegantes, dentro do espaço, em reconhecimento de todos os que ajudaram a dar vida a este projeto.</li>
                 </ul>
                 <button class="button button--primary button--full reward-card__action" type="button" data-donate
-                  data-donate-amount="50">
-                  Apoiar com 50 €
+                  data-donate-amount="15">
+                  Apoiar com 15 €
                 </button>
-              </div>
-            </article>
+              </article>
 
-            <article class="reward-card">
-              <header class="reward-card__header">
-                <p class="reward-card__pledge-label">Contribuição</p>
-                <p class="reward-card__amount">100 €</p>
-              </header>
-              <h3 class="reward-card__title">Passe Fundador &amp; Experiência VIP</h3>
-              <ul class="reward-card__benefits">
-                <li>Todos os anteriores.</li>
-                <li>Convite duplo para a festa privada de inauguração e agradecimento.</li>
-              </ul>
-              <button class="button button--outline button--full reward-card__action" type="button" data-donate
-                data-donate-amount="100">
-                Apoiar com 100 €
-              </button>
-            </article>
-          </section>
-
-
-          <section class="funding-details" lang="pt-PT" aria-labelledby="25">
-            <h2 class="funding-details__title" id="25">
-              Porque precisamos de 25.000€
-            </h2>
-
-            <dl class="funding-breakdown">
-              <div class="funding-breakdown__item">
-                <dt>Custo total da obra e equipamento</dt>
-                <dd>65.000€</dd>
-              </div>
-              <div class="funding-breakdown__item">
-                <dt>Já assegurado pela associação</dt>
-                <dd>40.000€ + 5 rendas</dd>
-              </div>
-              <div class="funding-breakdown__item">
-                <dt>Falta angariar</dt>
-                <dd>25.000€</dd>
-              </div>
-            </dl>
-
-            <p class="funding-details__intro">
-              Não partimos do zero: já pusemos em cima da mesa a maior parte do investimento e as primeiras rendas.
-              Os 25.000€ que faltam são a diferença entre abrir à pressa e abrir bem — com condições dignas para quem
-              lá trabalha e para quem lá entra.
-            </p>
-
-            <section class="funding-details__allocation" aria-labelledby="funding-allocation-title">
-              <h3 class="funding-details__subtitle" id="funding-allocation-title">No que vai ser aplicado</h3>
-
-              <section class="funding-details__group" aria-labelledby="infrastructure-title">
-                <h4 id="infrastructure-title">Obra e infraestrutura</h4>
-                <ul>
-                  <li>Limpeza total do espaço</li>
-                  <li>Extracção e ar condicionado (cozinha, WCs, sala de aulas, salão)</li>
-                  <li>Pavimentos: salão, sala de aulas, WCs e cozinha</li>
-                  <li>Instalação e adaptação de iluminação</li>
-                  <li>Projecto contra incêndios</li>
-                  <li>Isolamentos e tratamento acústico (incluindo telhado do armazém)</li>
-                  <li>Instalação de 3 WCs</li>
-                  <li>Construção da sala de aulas em pladur</li>
-                  <li>Infraestrutura de cozinha e desenho da zona de alimentação</li>
-                  <li>Criação da zona de palco</li>
-                  <li>Adaptação da instalação eléctrica ao novo uso</li>
-                  <li>Reparação de uma parede do armazém</li>
-                  <li>4 portas de segurança no armazém</li>
-                  <li>Lixagem e pintura de paredes</li>
-                  <li>Espelho para a sala de aulas</li>
-                  <li>Câmaras de segurança, campainhas e sistema de abertura de porta</li>
-                  <li>Criação do website</li>
+              <article class="reward-card">
+                <header class="reward-card__header">
+                  <p class="reward-card__pledge-label">Contribuição</p>
+                  <p class="reward-card__amount">30 €</p>
+                </header>
+                <h3 class="reward-card__title">O Navegante Trimestral</h3>
+                <ul class="reward-card__benefits">
+                  <li>O teu nome fica no Mural dos Navegantes.</li>
+                  <li>3 meses de adesão ao clube a partir da abertura.</li>
                 </ul>
-              </section>
+                <button class="button button--primary button--full reward-card__action" type="button" data-donate
+                  data-donate-amount="30">
+                  Apoiar com 30 €
+                </button>
+              </article>
 
-              <section class="funding-details__group" aria-labelledby="kitchen-equipment-title">
-                <h4 id="kitchen-equipment-title">Equipamento de cozinha</h4>
-                <ul>
-                  <li>Frigorífico de cozinha e frigorífico de bebidas</li>
-                  <li>Máquina de lavar loiça</li>
-                  <li>Bancas de trabalho</li>
-                  <li>Discos eléctricos</li>
-                  <li>Forno profissional</li>
-                  <li>Extractor</li>
-                  <li>Máquina de café</li>
-                  <li>Liquidificadora</li>
-                  <li>Airfryer</li>
-                  <li>Rechaud</li>
-                  <li>Passe-vite</li>
-                  <li>Panelas</li>
-                  <li>Loiça</li>
-                  <li>Talheres</li>
-                  <li>Copos</li>
-                  <li>Utensílios</li>
-                  <li>Armários de arrumação</li>
-                </ul>
-              </section>
+              <article class="reward-card reward-card--featured">
+                <div class="reward-card__body">
+                  <header class="reward-card__header">
+                    <p class="reward-card__pledge-label">Contribuição</p>
+                    <p class="reward-card__amount">50 € ou mais</p>
+                  </header>
+                  <h3 class="reward-card__title">O Navegante a Tempo Inteiro</h3>
+                  <ul class="reward-card__benefits">
+                    <li>O teu nome fica no Mural dos Navegantes.</li>
+                    <li>12 meses de adesão ao clube a partir da abertura.</li>
+                    <li>Acesso gratuito aos dias de coworking no espaço (dias serão divulgados online).</li>
+                  </ul>
+                  <button class="button button--primary button--full reward-card__action" type="button" data-donate
+                    data-donate-amount="50">
+                    Apoiar com 50 €
+                  </button>
+                </div>
+              </article>
 
-              <section class="funding-details__group" aria-labelledby="social-area-title">
-                <h4 id="social-area-title">Zona de convívio e alimentação</h4>
-                <ul>
-                  <li>Mesas</li>
-                  <li>Cadeiras</li>
-                  <li>Toldo exterior</li>
-                  <li>Sound system</li>
-                  <li>Jogos de tabuleiro</li>
-                </ul>
-              </section>
-
-              <section class="funding-details__group" aria-labelledby="events-hall-title">
-                <h4 id="events-hall-title">Salão de eventos</h4>
-                <ul>
-                  <li>Sound system</li>
-                  <li>Mesa de som</li>
-                  <li>Microfones</li>
-                  <li>Tripés e cabos</li>
-                  <li>Bateria</li>
-                  <li>Amplificadores de baixo e guitarra</li>
-                  <li>Piano de parede</li>
-                  <li>Contrabaixo</li>
-                  <li>Estrutura de cabides e cadeiras para a zona chill</li>
-                </ul>
-              </section>
-
-              <section class="funding-details__group" aria-labelledby="classroom-title">
-                <h4 id="classroom-title">Sala de aulas</h4>
-                <ul>
-                  <li>Armário de arrumação</li>
-                  <li>Sound system</li>
-                </ul>
-              </section>
+              <aside class="rewards__club-note" aria-labelledby="adesao-clube">
+                <h3 class="rewards__club-title" id="adesao-clube">Sobre a adesão ao clube</h3>
+                <p class="story-section__copy">
+                  Como membro, tens descontos nas atividades / refeições e tens acesso a serviços exclusivos, como o take-away "Comida p'ra Casa", o coworking e outras atividades que estão a ser estudadas.
+                </p>
+                <p class="story-section__copy">
+                  Se não puderes contribuir financeiramente, partilhar a campanha também ajuda muito a tornar este sonho realidade 🖤
+                </p>
+              </aside>
             </section>
+
           </section>
-
-          <!-- <figure class="testimonial"> -->
-          <!--   <blockquote class="testimonial__quote"> -->
-          <!--     “A place like this gives people a reason to stop, talk, and make -->
-          <!--     something together. That’s exactly what our street needs.” -->
-          <!--   </blockquote> -->
-          <!--   <figcaption class="testimonial__credit">— Priya, Willow Street resident</figcaption> -->
-          <!-- </figure> -->
-          </section>
-
-          <!-- <section class="updates" id="updates" aria-labelledby="updates-title"> -->
-          <!--   <header class="section-heading"> -->
-          <!--     <div> -->
-          <!--       <p class="eyebrow eyebrow--flush">From the team</p> -->
-          <!--       <h2 class="section-heading__title" id="updates-title">Project updates</h2> -->
-          <!--     </div> -->
-          <!--     <p class="section-heading__meta">3 updates</p> -->
-          <!--   </header> -->
-          <!---->
-          <!--   <article class="update-card"> -->
-          <!--     <time class="update-card__date" datetime="2026-08-14">14 August 2026</time> -->
-          <!--     <h3 class="update-card__title">We’ve crossed the halfway mark!</h3> -->
-          <!--     <p class="update-card__copy"> -->
-          <!--       Thank you to everyone who has pledged, shared, and cheered us on. -->
-          <!--       Site preparation begins next week. -->
-          <!--     </p> -->
-          <!--   </article> -->
-          <!-- </section> -->
-
-          <!-- <section class="comments" id="comments" aria-labelledby="comments-title"> -->
-          <!--   <p class="eyebrow eyebrow--compact">Join the conversation</p> -->
-          <!--   <h2 class="comments__title" id="comments-title">Questions or encouragement?</h2> -->
-          <!--   <p class="comments__copy"> -->
-          <!--     Log in to leave a comment for the Greenhouse Commons team. -->
-          <!--   </p> -->
-          <!--   <a class="text-link" href="#comments"> -->
-          <!--     View 24 comments <span class="text-link__arrow" aria-hidden="true">→</span> -->
-          <!--   </a> -->
-          <!-- </section> -->
         </div>
-
       </div>
+
+      <section class="campaign__banner campaign__banner--final" id="manifesto" aria-label="Manifesto — O Navegador 2.0">
+        <div class="manifesto-banner__inner">
+          <p class="manifesto-banner__lead">
+            <span class="manifesto-banner__quote" aria-hidden="true">“</span>
+            A CIDADE FAZ-SE DE ENCONTROS.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            DE PESSOAS QUE CHEGAM COM UMA IDEIA.<br />
+            DE OUTRAS QUE CHEGAM POR CURIOSIDADE.<br />
+            DE CONVERSAS QUE COMEÇAM POR ACASO.<br />
+            DE MÚSICA QUE ATRAVESSA UMA SALA.<br />
+            DE UMA REFEIÇÃO QUE APROXIMA PESSOAS.<br />
+            DE UM WORKSHOP INESPERADO.<br />
+            DE UMA DANÇA QUE JUNTA DESCONHECIDOS.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            O NAVEGADOR É UM PORTO DE CHEGADA<br />
+            E UM PONTO DE PARTIDA.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            ACREDITAMOS QUE UMA CIDADE GANHA VIDA<br />
+            QUANDO AS PESSOAS TÊM ONDE SE ENCONTRAR.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            TEMPO PARA ESTAR.<br />
+            ESPAÇO PARA EXPERIMENTAR.<br />
+            OUSADIA PARA CRIAR.<br />
+            CURIOSIDADE PARA APRENDER.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            NÃO HÁ PÚBLICO. HÁ COMUNIDADE.<br />
+            NÃO HÁ ESPECTADORES. HÁ PARTICIPANTES.
+          </p>
+
+          <p class="manifesto-banner__stanza">
+            NÃO É CASA. NÃO É TRABALHO. É O LUGAR ENTRE OS DOIS.<br />
+            PORQUE A CIDADE FAZ-SE DE ENCONTROS,
+          </p>
+
+          <p class="manifesto-banner__display">
+            NAVEGAMOS
+            <span class="manifesto-banner__quote manifesto-banner__quote--close" aria-hidden="true">“</span>
+          </p>
+
+          <p class="manifesto-banner__footer">
+            <em>Navegador 2.0 | Dezembro de 2026, Porto, Portugal</em>
+          </p>
+        </div>
+      </section>
     </article>
   </main>
-
-  <!-- <footer class="site-footer"> -->
-  <!-- <div class="site-footer__content page-container"> -->
-  <!--   <section class="site-footer__about" aria-labelledby="footer-about-title"> -->
-  <!--     <h2 class="site-footer__brand" id="footer-about-title"> -->
-  <!--       <span class="brand-mark" aria-hidden="true"> -->
-  <!--         <span class="brand-mark__leaf"></span> -->
-  <!--         <span class="brand-mark__leaf"></span> -->
-  <!--         <span class="brand-mark__leaf"></span> -->
-  <!--       </span> -->
-  <!--       gather -->
-  <!--     </h2> -->
-  <!--     <p class="site-footer__tagline">Good ideas grow when we gather.</p> -->
-  <!--   </section> -->
-  <!---->
-  <!--   <nav class="footer-nav" aria-label="Explore"> -->
-  <!--     <h2 class="footer-nav__title">Explore</h2> -->
-  <!--     <ul class="footer-nav__list"> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#story">Discover projects</a></li> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#rewards">Start a project</a></li> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#updates">How it works</a></li> -->
-  <!--     </ul> -->
-  <!--   </nav> -->
-  <!---->
-  <!--   <nav class="footer-nav" aria-label="About"> -->
-  <!--     <h2 class="footer-nav__title">About</h2> -->
-  <!--     <ul class="footer-nav__list"> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#story">Our story</a></li> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#topo">Trust &amp; safety</a></li> -->
-  <!--       <li class="footer-nav__item"><a class="footer-nav__link" href="#comments">Help centre</a></li> -->
-  <!--     </ul> -->
-  <!--   </nav> -->
-  <!---->
-  <!--   <section class="newsletter" aria-labelledby="newsletter-title"> -->
-  <!--     <h2 class="newsletter__title" id="newsletter-title">Stay in the loop</h2> -->
-  <!--     <p class="newsletter__description">Fresh projects and good news, once a month.</p> -->
-  <!--     <form class="newsletter__form"> -->
-  <!--       <label class="visually-hidden" for="email">Email address</label> -->
-  <!--       <input class="newsletter__input" id="email" type="email" placeholder="Email address" required /> -->
-  <!--       <button class="newsletter__submit" type="submit" aria-label="Subscribe">→</button> -->
-  <!--     </form> -->
-  <!--   </section> -->
-  <!-- </div> -->
-
-  <!-- <div class="site-footer__legal page-container">
-      <p>©</p>
-    </div> -->
-  <!-- </footer> -->
 
   <dialog class="donation-dialog" data-donation-dialog aria-labelledby="donation-title">
     <div class="donation-dialog__card">
@@ -586,7 +432,7 @@
             <span class="donation-field__label">Valor do donativo</span>
             <span class="donation-field__control donation-field__control--amount">
               <span aria-hidden="true">€</span>
-              <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="10,00"
+              <input name="amount" type="number" inputmode="decimal" min="0.01" step="0.01" placeholder="15,00"
                 required />
             </span>
           </label>
@@ -627,3 +473,5 @@
 
   <script src="script.js"></script>
 </body>
+
+</html>

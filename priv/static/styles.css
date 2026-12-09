@@ -1,28 +1,28 @@
 /* --------------------------------------------------------------------------
    Design tokens
-   Core palette: charcoal grey, warm pastel, salmon, and walnut wood.
+   Core palette: orange, blue, beige, and white.
    -------------------------------------------------------------------------- */
 
 :root {
-  --palette-grey: #353332;
-  --palette-pastel: #eaded4;
-  --palette-salmon: #b9574c;
-  --palette-wood: #6a4b3a;
+  --palette-orange: #BA6F4A;
+  --palette-blue: #3B4D59;
+  --palette-beige: #fff5df;
+  --palette-white: #ffffff;
 
-  --color-primary: var(--palette-salmon);
-  --color-primary-dark: var(--palette-wood);
-  --color-primary-soft: var(--palette-pastel);
-  --color-secondary: var(--palette-wood);
-  --color-secondary-soft: #efb2a9;
+  --color-primary: var(--palette-orange);
+  --color-primary-dark: #9c5a3a;
+  --color-primary-soft: var(--palette-beige);
+  --color-secondary: var(--palette-orange);
+  --color-secondary-soft: rgba(255, 245, 223, 0.2);
 
-  --color-text: var(--palette-grey);
-  --color-text-muted: #706a66;
-  --color-background: #f7f2ed;
-  --color-surface: #fffaf6;
-  --color-surface-alt: #eee5dd;
-  --color-border: #d6cbc2;
-  --color-track: #e4dcd5;
-  --color-white: #ffffff;
+  --color-text: var(--palette-white);
+  --color-text-muted: var(--palette-beige);
+  --color-background: var(--palette-blue);
+  --color-surface: var(--palette-beige);
+  --color-surface-alt: #f5e6c8;
+  --color-border: rgba(255, 245, 223, 0.28);
+  --color-track: rgba(59, 77, 89, 0.18);
+  --color-white: var(--palette-white);
 
   --font-body: "DM Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-heading: "Manrope", "Avenir Next", system-ui, sans-serif;
@@ -72,11 +72,13 @@ dd {
 
 h1,
 h2,
-h3 {
-
+h3,
+h4 {
+  color: #FFD66A;
   font-family: var(--font-heading);
   line-height: 1.1;
   letter-spacing: -0.04em;
+  text-transform: uppercase;
   margin-bottom: 30px;
 }
 
@@ -262,7 +264,7 @@ input:focus-visible {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   gap: 48px 60px;
-  padding-top: 72px;
+  padding-top: 32px;
   padding-bottom: 80px;
 }
 
@@ -280,7 +282,15 @@ input:focus-visible {
   color: var(--color-text-muted);
   font-size: 18px;
   line-height: 1.7;
+  text-align: justify;
+}
+
+.campaign__summary strong {
+  display: block;
+  margin-bottom: 10px;
+  color: #FFD66A;
   text-align: center;
+  text-transform: uppercase;
 }
 
 .campaign__overview {
@@ -334,7 +344,18 @@ input:focus-visible {
 
 .media-placeholder--hero {
   min-height: 520px;
+  border-radius: 16px;
   background: var(--color-primary-soft);
+}
+
+.media-placeholder__video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  object-fit: contain;
+  background: #000;
 }
 
 .media-placeholder--story {
@@ -407,6 +428,7 @@ input:focus-visible {
   justify-content: center;
   padding: 48px 40px;
   border: 1px solid var(--color-border);
+  border-radius: 16px;
   background: var(--color-surface);
   box-shadow: var(--shadow-card);
 }
@@ -499,7 +521,7 @@ input:focus-visible {
   z-index: 40;
   border-top: 1px solid var(--color-border);
   border-bottom: 1px solid var(--color-border);
-  background: rgba(247, 242, 237, 0.96);
+  background: rgba(59, 77, 89, 0.96);
   backdrop-filter: blur(12px);
 }
 
@@ -569,7 +591,7 @@ input:focus-visible {
   align-items: start;
   gap: 90px;
   padding-top: 20px;
-  padding-bottom: 120px;
+  padding-bottom: 72px;
 }
 
 .campaign__story-column {
@@ -603,6 +625,7 @@ input:focus-visible {
   color: var(--color-text-muted);
   font-size: 17px;
   margin: 10px;
+  text-align: justify;
 }
 
 .feature-list {
@@ -630,6 +653,7 @@ input:focus-visible {
   place-items: center;
   border-radius: 50%;
   background: var(--color-primary-soft);
+  color: var(--palette-blue);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -644,6 +668,7 @@ input:focus-visible {
 .feature-list__copy {
   color: var(--color-text-muted);
   font-size: 15px;
+  text-align: justify;
 }
 
 /* --------------------------------------------------------------------------
@@ -826,7 +851,7 @@ input:focus-visible {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   grid-template-rows: auto;
-  grid-auto-rows: 1fr;
+  grid-auto-rows: auto;
   gap: 22px;
 }
 
@@ -844,6 +869,7 @@ input:focus-visible {
   color: var(--color-text-muted);
   font-size: 14px;
   line-height: 1.55;
+  text-align: justify;
 }
 
 .reward-card {
@@ -853,7 +879,8 @@ input:focus-visible {
   height: 100%;
   padding: 30px;
   border: 1px solid var(--color-border);
-  background: var(--color-surface);
+  border-radius: 16px;
+  background: #2F3740;
 }
 
 .reward-card--featured {
@@ -871,8 +898,10 @@ input:focus-visible {
 
 .reward-card__header {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: space-between;
+  text-align: center;
+  gap: 6px;
   margin-bottom: 22px;
 }
 
@@ -887,14 +916,16 @@ input:focus-visible {
 .reward-card__amount {
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: 24px;
+  font-size: 32px;
   font-weight: 700;
+  line-height: 1.1;
   letter-spacing: -0.04em;
 }
 
 .reward-card__title {
   margin: 0 0 10px;
   font-size: 21px;
+  text-align: center;
 }
 
 .reward-card__subtitle {
@@ -915,11 +946,22 @@ input:focus-visible {
   font-size: 14px;
   line-height: 1.55;
   list-style: none;
+  text-align: left;
 }
 
 .reward-card__action {
   margin-top: auto;
   padding-inline: 18px;
+}
+
+.reward-card__action.button--outline {
+  border-color: var(--palette-beige);
+  color: var(--palette-white);
+}
+
+.reward-card__action.button--outline:hover {
+  background: var(--palette-beige);
+  color: var(--palette-blue);
 }
 
 /* --------------------------------------------------------------------------
@@ -1481,7 +1523,7 @@ input:focus-visible {
 
   .campaign__header {
     display: block;
-    padding-top: 44px;
+    padding-top: 24px;
     padding-bottom: 54px;
   }
 
@@ -1560,7 +1602,7 @@ input:focus-visible {
   .campaign__content {
     gap: 72px;
     padding-top: 68px;
-    padding-bottom: 80px;
+    padding-bottom: 56px;
   }
 
   .story__lead {
@@ -1641,6 +1683,241 @@ input:focus-visible {
 
   .site-footer__legal {
     flex-direction: column;
+  }
+}
+
+.campaign__hero-intro {
+  grid-column: 1 / -1;
+}
+
+.campaign__banner {
+  margin: 0;
+  width: 100%;
+}
+
+.campaign__banner-img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.campaign__banner--final {
+  padding: 56px 24px 52px;
+  background: var(--palette-blue) url("images/fundo.jpg") center / cover no-repeat;
+  color: #FFD66A;
+  font-family: var(--font-body);
+  letter-spacing: normal;
+  line-height: 1.4;
+  text-align: center;
+  text-transform: none;
+}
+
+.manifesto-banner__inner {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.manifesto-banner__lead {
+  margin-bottom: 22px;
+  font-family: var(--font-heading);
+  font-size: clamp(14px, 2vw, 17px);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFD66A;
+}
+
+.manifesto-banner__quote {
+  display: inline-block;
+  font-size: 1.9em;
+  line-height: 0.6;
+  vertical-align: -0.15em;
+  margin-right: 4px;
+}
+
+.manifesto-banner__quote--close {
+  margin-right: 0;
+  margin-left: 4px;
+  vertical-align: 0.18em;
+  font-size: 0.95em;
+}
+
+.manifesto-banner__stanza {
+  margin-bottom: 20px;
+  font-family: var(--font-heading);
+  font-size: clamp(13px, 1.8vw, 15.5px);
+  font-weight: 700;
+  line-height: 1.65;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  color: #FFD66A;
+}
+
+.manifesto-banner__display {
+  margin: 14px 0 28px;
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 6.5vw, 56px);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: #FFD66A;
+}
+
+.manifesto-banner__footer {
+  margin: 0;
+  font-size: clamp(13px, 1.8vw, 15px);
+  color: #FFD66A;
+  opacity: 0.95;
+}
+
+.campaign-media {
+  margin: 32px 0 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--border-radius);
+  background: var(--color-surface);
+  overflow: hidden;
+}
+
+.manifesto-gallery .campaign-media {
+  margin-top: 0;
+}
+
+.campaign-media__img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.campaign-media__caption {
+  padding: 12px 16px;
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 14px;
+  text-align: center;
+}
+
+.campaign-media--planta {
+  border: none;
+  background: transparent;
+}
+
+.campaign-media--planta .campaign-media__caption {
+  border-top: none;
+  color: var(--palette-beige);
+}
+
+.space-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-top: 28px;
+}
+
+.space-card {
+  padding: 22px 24px;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  background: var(--color-primary) url("images/fundo.jpg") center / cover no-repeat;
+  color: var(--palette-beige);
+}
+
+.space-card--wide {
+  grid-column: 1 / -1;
+}
+
+.space-card__title {
+  margin-bottom: 8px;
+  font-family: var(--font-heading);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #FFD66A;
+}
+
+.space-card__copy {
+  color: var(--palette-beige);
+  font-size: 15px;
+  line-height: 1.65;
+  text-align: justify;
+}
+
+.feature-list__copy + .feature-list__copy {
+  margin-top: 12px;
+}
+
+.rewards__club-note {
+  grid-column: 1 / -1;
+  align-self: start;
+  margin-top: 8px;
+  padding-left: 18px;
+  border-left: 3px solid var(--color-primary);
+}
+
+.rewards__club-title {
+  margin: 0 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: #FFD66A;
+}
+
+.rewards__club-note .story-section__copy {
+  margin: 0;
+  font-size: 15px;
+}
+
+.rewards__club-note .story-section__copy + .story-section__copy {
+  margin-top: 8px;
+}
+
+.manifesto {
+  margin-top: 72px;
+}
+
+.manifesto-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.media-placeholder--manifesto {
+  min-height: 360px;
+  border-radius: var(--border-radius);
+}
+
+.funding-summary,
+.campaign-media,
+.donation-dialog__card {
+  --color-text: var(--palette-blue);
+  --color-text-muted: #456279;
+  --color-border: rgba(59, 77, 89, 0.2);
+  color: var(--color-text);
+}
+
+@media (max-width: 720px) {
+  .campaign__banner {
+    overflow: hidden;
+  }
+
+  .campaign__banner-img {
+    width: 100%;
+    height: clamp(320px, 95vw, 440px);
+    object-fit: cover;
+    object-position: center;
+  }
+
+  .campaign__banner--final {
+    padding: 42px 18px 40px;
+  }
+
+  .space-grid,
+  .manifesto-gallery {
+    grid-template-columns: 1fr;
+  }
+
+  .space-card--wide {
+    grid-column: auto;
   }
 }
 
